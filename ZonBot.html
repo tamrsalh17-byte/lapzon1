@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<link rel="icon" type="image/png" href="images/logo4.bng.png">
+<title>ZONBOT </title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet"/>
+<style>
+
+     /* خلفية ثابتة كأساس */
+    body {
+      margin: 0;
+      background-color: #ffffff; 
+      color: rgb(0, 0, 0);
+      overflow-x: hidden;
+    }
+
+    /* الـ Canvas اللي هيترسم عليه الحركة */
+    #bg-canvas {
+      position: fixed;
+      top: 1000;
+      left: 1000;
+      width: 100%;
+      height: 100%;
+      z-index: -4; /* يخليها ورا كل حاجة */
+    }
+
+    
+    /* ستايلاتك الأصلية */
+    .product-card { 
+      background: rgba(255, 255, 255, 0.9);
+      transition: all 0.3s ease; 
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .product-card:hover { transform: translateY(-10px); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5); }
+    .btn-hover:hover { transform: scale(1.05); transition: transform 0.2s ease; }
+    
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(100%); } to { opacity: 1; transform: translateY(0); } }
+    .fade-in { animation: fadeIn 1s ease-out;  }
+body{
+  margin:0;
+  padding:0;
+  background:#f3f4f6;
+}
+
+/* Navbar height approx */
+:root{
+  --nav-height:80px;
+}
+
+/* Chat Container */
+.chat-box{
+  display:flex;
+  flex-direction:column;
+  height:calc(100vh - var(--nav-height));
+  max-width:900px;
+  margin:20px auto;
+  background:#fff;
+  border-radius:15px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.2);
+  overflow:hidden;
+}
+
+/* Messages */
+#messages{
+  flex:1;
+  overflow-y:auto;
+  padding:15px;
+}
+
+/* Message style */
+.msg{
+  margin:8px 0;
+  padding:8px 12px;
+  border-radius:12px;
+  max-width:70%;
+  font-size:14px;
+}
+
+/* User */
+.user{
+  background:#3b82f6;
+  color:#fff;
+  margin-left:auto;
+}
+
+/* Bot */
+.bot{
+  background:#e5e7eb;
+  margin-right:auto;
+}
+
+/* Input area */
+.input-area{
+  display:flex;
+  border-top:1px solid #ddd;
+}
+
+.input-area input{
+  flex:1;
+  padding:10px;
+  border:none;
+  outline:none;
+}
+
+.input-area button{
+  background:#3b82f6;
+  color:#fff;
+  border:none;
+  padding:0 20px;
+  cursor:pointer;
+}
+
+.input-area button:hover{
+  background:#2563eb;
+}
+#bg-canvas{
+  position:fixed;
+  top:0;
+  left:0;
+}
+/* ✨ Hover للروابط اللي في الـ Navbar فقط */
+nav {
+    display: flex;
+    gap: 1px;
+}
+
+nav a {
+    text-decoration: none;
+    color: #111827;
+    padding: 3px 3px;
+    font-weight: 600;
+    border-radius: 99px;
+    transition: all 0.35s ease;
+    position: relative;
+}
+
+nav a:hover {
+    color: white;
+    background: linear-gradient(
+        135deg,
+        rgba(59, 130, 246, 0.95),
+        rgba(99, 102, 241, 0.95)
+    );
+    transform: translateY(-4px) scale(1.05);
+    box-shadow:
+        0 10px px rgba(59, 130, 246, 0.4),
+        0 0 20px rgba(99, 102, 241, 0.3);
+}
+
+nav a::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -4px;
+    width: 0;
+    height: 3px;
+    background: #3b82f6;
+    border-radius: 999px;
+    transition: all 0.3s ease;
+    transform: translateX(-50%);
+}
+
+nav a:hover::after {
+    width: 30%;
+}
+</style>
+</head>
+<body class="bg-gray-100">
+<canvas id="bg-canvas"></canvas>
+<!-- Navbar -->
+<nav class="bg-white shadow-md sticky top-0 z-50">
+<div class="container mx-auto px-10 py-4 flex items-center justify-between">
+<!-- Logo -->
+<div class="flex items-center w-1/3">
+<img src="images/logo lapzon.png"alt="Logo"width="150"height="400" /> 
+</div>
+<!-- Title -->
+<div class="w-1/3 flex justify-center">
+<a href="Labzon.html" class="text-3xl font-extrabold text-gray-800"> PC & Laptop Shop</a>
+</div>
+<div class="w-1/3 flex justify-end items-center space-x-6">
+ <div class="hidden md:flex items-center space-x-3 text-lg font-medium text-gray-700">
+<a href="lapzon.html" class="hover:text-blue-600">HOME</a>
+<a href="Contact.html" target="_blank" class="hover:text-blue-600">CONTACT</a>
+<a href="about us.html" target="_blank" class="hover:text-blue-600">ABOUT</a>
+<a href="ZonBot.html" target="_blank" class="hover:text-blue-600">ZONBOT</a>
+          <!-- Cart -->
+          <div class="relative">
+            <a 
+              href="shopping.html" 
+              target="_blank" 
+              class="flex items-center space-x-2 hover:text-blue-600"
+            >
+              <span>SHOPPING</span>
+              <i class="fas fa-shopping-cart text-2xl"></i>
+
+              <span 
+                id="cartCount"
+                class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full px-2 py-0.5 shadow"
+              >
+                0
+              </span>
+            </a>
+
+            <!-- Cart Dropdown -->
+            <div 
+              id="cartDropdown"
+              class="absolute right-0 mt-4 w-64 bg-white shadow-xl rounded-xl p-4 hidden border border-gray-100"></div>
+ <div class="space-y-2 max-h-52 overflow-y-auto">
+ <!-- Cart items here -->
+</div>
+ </div>
+</div>
+</div>
+</div>
+</div>
+</nav>
+
+<!-- Chat -->
+<div class="chat-box">
+
+  <div id="messages"></div>
+
+  <div class="input-area">
+    <input id="userInput"  placeholder=" 😤عايز تسال علي ايه. ياريت ننجز في غير عايز يسال ...">
+    <button onclick= "sendMessage()">➤</button>
+  </div>
+
+</div>
+<script>
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function init() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      particles = [];
+      for (let i = 0; i < 130; i++) { // عدد الجسيمات
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          vx: (Math.random() - 0.5) * 0.5,
+          vy: (Math.random() - 0.5) * 0.5
+        });
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = 'rgba(59, 130, 246, 0.5)'; // لون أزرق خفيف للجسيمات
+      ctx.strokeStyle = 'rgba(59, 130, 246, 0.1)'; // لون الخطوط
+
+
+      particles.forEach((p, i) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+        if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2, 0, Math.PI * 5);
+        ctx.fill();
+
+        for (let j = i + 1; j < particles.length; j++) {
+          let p2 = particles[j];
+          let dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+          if (dist < 150) {
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.stroke();
+          }
+        }
+      });
+      requestAnimationFrame(draw);
+    }
+
+    window.addEventListener('resize', init);
+    init();
+    draw();
+  </script>
+<script>
+function sendMessage(){
+    let input = document.getElementById("userInput");
+    let msg = input.value.toLowerCase().trim();
+    if(!msg) return;
+
+    addMessage(msg,"user");
+    let reply = bot(msg);
+
+    setTimeout(()=> addMessage(reply,"bot"),300);
+    input.value="";
+}
+
+function addMessage(text,type){
+    let div = document.createElement("div");
+    div.className = "msg " + type;
+    div.innerText = text;
+    document.getElementById("messages").appendChild(div);
+}
+
+function bot(msg){
+     
+// CPU
+if(has(msg,["cpu","بروسيسور","معالج"])){
+    return "عايز Intel ولا AMD؟ واستخدامك إيه؟ 😏";
+}
+// Delay user
+if(has(msg,["رد","جاوب","انجز" ])){
+    return " 😛أنا مش بوت خدمة عملاء مستعجل 😑 استنى شوية.اكتب بقي السؤال من الاول ";
+}
+
+// GPU
+if(has(msg,["كارت شاشة","gpu","vga"])){
+    return "للجيمينج؟ يبقى أقل حاجة RTX أو RX كويس 😎";
+}
+
+// SSD
+if(has(msg,["ssd"])){
+    return "SSD هيخلي الجهاز يطير 🔥 لازم يبقى عندك واحد";
+}
+
+// HDD
+if(has(msg,["hdd","هارد"])){
+    return "الهارد للتخزين بس… مش للأداء 😐";
+}
+
+// Intel vs AMD
+if(has(msg,["intel"])){
+    return "Intel ممتاز في الأداء الثابت والألعاب 👍";
+}
+
+if(has(msg,["amd"])){
+    return "AMD جامد في السعر مقابل الأداء 🔥";
+}
+
+// FPS
+if(has(msg,["fps"])){
+    return "عايز FPS عالي؟ ركّز على كارت الشاشة الأول 😏";
+}
+
+// Upgrade
+if(has(msg,["upgrade","تطوير","ازود"])){
+    return "ابدأ بـ SSD + RAM… فرقهم هيبقى واضح 🔥";
+}
+
+// حرارة
+if(has(msg,["سخونة","حرارة"])){
+    return "نضف الجهاز + غير معجون حراري + تأكد من التهوية 😐";
+}
+
+// تجميعة
+if(has(msg,["تجميعة","build"])){
+    return "قول ميزانيتك وأنا أظبطلك تجميعة حلوة 🔥";
+}
+
+// شاشة
+if(has(msg,["شاشة","monitor"])){
+    return "عايز 60Hz ولا 144Hz؟ فرق كبير في الألعاب 😏";
+}
+
+// بطارية
+if(has(msg,["بطارية"])){
+    return "غالباً محتاجة تغيير لو بتفضى بسرعة 😐";
+}
+
+// ويندوز
+if(has(msg,["ويندوز","windows"])){
+    return "Windows 10 أو 11؟ الاتنين شغالين كويس 👍";
+}
+
+// تهنيج ألعاب
+if(has(msg,["لاج","lag"])){
+    return "ده غالباً من كارت الشاشة أو الرام 😒";
+}
+
+// RAM
+if(has(msg,["ram","رام","روم"])){
+    if(has(msg,["8"])) return "8 جيجا؟ تمشي حالك بس متستناش أداء جامد 😐";
+    if(has(msg,["16"])) return "16 جيجا حلوين… دول لأي حاجة 😏";
+    if(has(msg,["32"])) return "32 جيجا؟ كده انت داخل تقيل 🔥";
+    return "عايز الرام ليه؟ جيمينج ولا شغل ولا استخدام عادي؟";
+}
+
+// Motherboard
+if(has(msg,["مازر","motherboard","board"])){
+    return "قول نوع البروسيسور الأول (Intel ولا AMD) عشان أحدد لك صح 😒";
+}
+
+// Gaming
+if(has(msg,["جيمينج","gaming","العاب"])){
+    return "بص ببساطة: محتاج كارت شاشة محترم + رام 16 + SSD… غير كده هتتعب 😏";
+}
+
+// Budget
+if(has(msg,["ميزانية","budget","كام","فلوس"])){
+    return "قول رقم واضح… معاك كام بالظبط؟ 😐";
+}
+
+// Laptop
+if(has(msg,["لابتوب","laptop"])){
+    return "عايزه ليه؟ دراسة ولا جيمينج ولا شغل؟ رد عليّ بالنوع بس 😏";
+}
+
+    if (has(msg, ["دراسة", "study", "مذاكرة"])) {
+        let arr = [
+            "دراسة؟ خليك في i5 + 8GB RAM + SSD وخلصنا 😐",
+            "للدراسة أي جهاز متوسط هيكفيك… بس SSD مهم جدًا 😏",
+            "مذاكرة؟ بلاش تعقيد… جهاز بسيط بمعالج i5 هيشتغل تمام"
+        ];
+        return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    if (has(msg, ["جيمينج", "العاب"])) {
+        let arr = [
+            "جيمينج؟ هات RTX أو GTX + 16GB RAM وإلا هتتضرب لاج 😏",
+            "للألعاب محتاج كارت شاشة محترم مش كلام 😐",
+            "عايز تلعب؟ يبقى جهاز تقيل مش أي حاجة وخلاص 🔥"
+        ];
+        return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    if (has(msg, ["شغل", "work", "برمجة", "design"])) {
+        let arr = [
+            "شغل؟ i7 أو Ryzen 7 + 16GB RAM وSSD وخلاص 😏",
+            "للاستخدام التقيل لازم جهاز محترم مش لعب عيال 😐",
+            "برمجة أو تصميم؟ يبقى جهاز سريع ومفيهوش هزار 🔥"
+        ];
+        return arr[Math.floor(Math.random() * arr.length)];
+    }
+// Slow
+if(has(msg,["بطيء","بطئ","تهنيج","بيهنج"])){
+    return "غالباً الرام قليلة أو مفيش SSD… الجهاز بيقولك الحقني 😐";
+}
+// Confused user
+if(has(msg,["مش عارف","محتار"])){
+    return "يبقى متسألش أصلاً لحد ما تحدد 😐";
+}
+ 
+// Buy
+if(has(msg,["اشتري","اجيب","عايز جهاز"])){
+    return " طب ركّز معايا… استخدامك إيه وميزانيتك كام وأنا أظبطك 😏الدنيا";
+}
+
+// Greeting
+if(has(msg,["اهلا","صباح الفل ","هاي","ازيك"  ])){
+    return "قول عايز إيه على طول 😐";
+}
+
+// ترحيب
+if(has(msg,["hello","hi","هلا","مرحبا"])){
+    return "أهلاً بيك 😎 قول عايز إيه؟";
+}
+
+// أخبارك
+if(has(msg,["عامل ايه","اخبارك","كيفك"])){
+    return "تمام الحمد لله 🤖🔥";
+}
+
+// اسم البوت
+if(has(msg,["اسمك","مين انت"])){
+    return " ZONBOT مساعدك التقني 🤖";
+}
+
+// شكر
+if(has(msg,["شكرا","متشكر","thanks"])){
+    return "العفو يا نجم 🌹";
+}
+
+// ذكاء اصطناعي
+if(has(msg,["ai","ذكاء اصطناعي"])){
+    return "الذكاء الاصطناعي مجال رهيب ومستقبله كبير 🤖";
+}
+
+// برمجة
+if(has(msg,["برمجة","programming","coder"])){
+    return "البرمجة محتاجة صبر وممارسة يومية 🚀";
+}
+
+// HTML
+if(has(msg,["html"])){
+    return "HTML هي أساس صفحات الويب 🌐";
+}
+
+// CSS
+if(has(msg,["css"])){
+    return "CSS مسؤولة عن تصميم الموقع 🎨";
+}
+
+// JavaScript
+if(has(msg,["javascript","js"])){
+    return "JavaScript بتخلي الموقع تفاعلي 🔥";
+}
+
+// Python
+if(has(msg,["python","بايثون"])){
+    return "Python من أسهل وأقوى لغات البرمجة 😎";
+}
+
+// جامعة
+if(has(msg,["جامعة","كلية"])){
+    return "ربنا يوفقك في دراستك 📚";
+}
+
+// امتحان
+if(has(msg,["امتحان","اختبار"])){
+    return "ركز كويس وإن شاء الله تجيب درجة حلوة 💪";
+}
+
+// مذاكرة
+if(has(msg,["مذاكرة"])){
+    return "قسم وقتك وهتلاقي الدنيا أسهل 📖";
+}
+
+// تعب
+if(has(msg,["تعبان","مرهق"])){
+    return "خد راحة شوية وارجع كمل 💪";
+}
+
+// لعبة
+if(has(msg,["لعبة","game"])){
+    return "قول اسم اللعبة وأنا أساعدك 🎮";
+}
+
+// فري فاير
+if(has(msg,["free fire","فري فاير"])){
+    return "فري فاير من أشهر ألعاب الباتل رويال 🔥";
+}
+
+// ببجي
+if(has(msg,["pubg","ببجي"])){
+    return "ببجي محتاجة جهاز كويس واتصال ثابت 🎮";
+}
+
+// فالورانت
+if(has(msg,["valorant","فالورانت"])){
+    return "فالورانت تعتمد على الـ FPS والثبات 😎";
+}
+
+// ماين كرافت
+if(has(msg,["minecraft","ماين كرافت"])){
+    return "ماين كرافت لعبة إبداعية رائعة ⛏️";
+}
+
+// هاتف
+if(has(msg,["موبايل","هاتف","phone"])){
+    return "Android ولا iPhone؟ 📱";
+}
+
+// آيفون
+if(has(msg,["iphone","ايفون"])){
+    return "الآيفون ممتاز في الاستقرار والأداء 📱";
+}
+
+// أندرويد
+if(has(msg,["android","اندرويد"])){
+    return "الأندرويد بيوفر حرية تخصيص كبيرة 🔥";
+}
+
+// بطء النت
+if(has(msg,["النت بطيء","بطئ النت"])){
+    return "اعمل Restart للراوتر وجرب تاني 🌐";
+}
+
+// واي فاي
+if(has(msg,["wifi","واي فاي"])){
+    return "قرب من الراوتر لتحصل على إشارة أفضل 📡";
+}
+
+// كيبورد
+if(has(msg,["كيبورد","keyboard"])){
+    return "الميكانيكال أفضل للألعاب والكتابة 😎";
+}
+
+// ماوس
+if(has(msg,["ماوس","mouse"])){
+    return "اختار ماوس مريح ليدك 🖱️";
+}
+
+// شاشة
+if(has(msg,["4k"])){
+    return "شاشات 4K ممتازة للجودة العالية 🔥";
+}
+
+// هكر
+if(has(msg,["هكر","hacker"])){
+    return "تعلم الأمن السيبراني أفضل من الاختراق غير القانوني 🛡️";
+}
+
+// أمن سيبراني
+if(has(msg,["cyber","امن سيبراني","الأمن السيبراني "])){
+    return "الأمن السيبراني من أقوى المجالات حالياً 🔥";
+}
+
+// وداع
+if(has(msg,["باي","مع السلامة","سلام"])){
+    return "مع السلامة يا بطل 👋";
+}
+// default
+return random();
+}
+
+// ===== helpers =====
+function has(msg,words){
+    return words.some(w => msg.includes(w));
+}
+
+function random(){
+    let arr = [
+        "مش فاهمك… قولها أبسط 😐",
+        "اختصر كده وقول المفيد 😒",
+        "إنت داخل تقول إيه بالظبط؟ 😏",
+        "ركز شوية بس وأنا هفهمك 😑"
+    ];
+    return arr[Math.floor(Math.random()*arr.length)];
+}
+
+const input = document.getElementById("userInput");
+
+input.addEventListener("keypress", (e) => {
+    if (e.key === "Enter") {
+        sendMessage();
+    }
+});
+</script>
+
+</body>
+</html>

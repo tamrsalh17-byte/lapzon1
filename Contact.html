@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="images/logo3.png.png">
+  <button onclick="toggleLanguage()"
+class="bg-blue-600 text-white px-3 py-1 rounded-full hover:bg-blue-700 transition text-sm">
+🌐 <span id="langText">AR</span>
+</button>
+
+  <title>Contact Us</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <style>
+    body {
+      background-color: #f3f4f6; 
+      font-family: Arial, sans-serif;
+      color: #1f2937; 
+    }
+
+    .btn-hover {
+      background-color: #111827; 
+      color: #ffffff;
+      transition: 0.3s;
+    }
+
+    .btn-hover:hover {
+      background-color: #374151; 
+      color: #ffffff;
+    }
+
+    a {
+      color: #374151;
+      font-weight: 500;
+    }
+
+    a:hover {
+      color: #111827;
+      text-decoration: underline;
+    }
+    /* خلفية ثابتة كأساس */
+    body {
+      margin: 0;
+      background-color: #ffffff; 
+      color: rgb(0, 0, 0);
+      overflow-x: hidden;
+    }
+
+    /* الـ Canvas اللي هيترسم عليه الحركة */
+    #bg-canvas {
+      position: fixed;
+      top: 1000;
+      left: 1000;
+      width: 100%;
+      height: 100%;
+      z-index: -4; /* يخليها ورا كل حاجة */
+    }
+
+    
+    /* ستايلاتك الأصلية */
+    .product-card { 
+      background: rgba(17, 17, 17, 0.9);
+      transition: all 0.3s ease; 
+      border: 1px solid rgba(173, 173, 173, 0.2);
+    }
+    .product-card:hover { transform: translateY(-10px); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5); }
+    .btn-hover:hover { transform: scale(1.05); transition: transform 0.2s ease; }
+    
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(100%); } to { opacity: 1; transform: translateY(0); } }
+    .fade-in { animation: fadeIn 1s ease-out; }
+/* ✨ Hover للروابط اللي في الـ Navbar فقط */
+nav {
+    display: flex;
+    gap: 1px;
+}
+
+nav a {
+    text-decoration: none;
+    color: #111827;
+    padding: 3px 3px;
+    font-weight: 600;
+    border-radius: 99px;
+    transition: all 0.35s ease;
+    position: relative;
+}
+
+nav a:hover {
+    color: white;
+    background: linear-gradient(
+        135deg,
+        rgba(59, 130, 246, 0.95),
+        rgba(99, 102, 241, 0.95)
+    );
+    transform: translateY(-4px) scale(1.05);
+    box-shadow:
+        0 10px px rgba(59, 130, 246, 0.4),
+        0 0 20px rgba(99, 102, 241, 0.3);
+}
+
+nav a::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -4px;
+    width: 0;
+    height: 3px;
+    background: #3b82f6;
+    border-radius: 999px;
+    transition: all 0.3s ease;
+    transform: translateX(-50%);
+}
+
+nav a:hover::after {
+    width: 30%;
+}
+  </style>
+  
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+<!-- Navbar -->
+<nav class="bg-white shadow-md sticky top-0 z-50">
+<div class="container mx-auto px-6 py-4 flex items-center justify-between">
+<!-- Logo -->
+<div class="flex items-center w-1/3">
+  <img src="images/logo lapzon.png"alt="Logo"width="150"height="400" /> 
+</div>
+<!-- Title -->
+<div class="w-1/3 flex justify-center">
+<a href="index.html" class="text-3xl font-extrabold text-gray-800"> PC & Laptop Shop</a>
+</div>
+<div class="w-1/3 flex justify-end items-center space-x-6">
+ <div class="hidden md:flex items-center space-x-3 text-lg font-medium text-gray-700">
+<a href="index.html" class="hover:text-blue-600">HOME</a>
+<a href="Contact.html" target="_blank" class="hover:text-blue-600">CONTACT </a>
+<a href="about us.html" target="_blank" class="hover:text-blue-600">ABOUT</a>
+<a href="ZonBot.html" target="_blank" class="hover:text-blue-600">ZONBOT</a>
+          <!-- Cart -->
+          <div class="relative">
+            <a 
+              href="shopping.html" 
+              target="_blank" 
+              class="flex items-center space-x-2 hover:text-blue-600"
+            >
+              <span>SHOPPING</span>
+              <i class="fas fa-shopping-cart text-2xl"></i>
+
+              <span 
+                id="cartCount"
+                class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full px-2 py-0.5 shadow"
+              >
+                0
+              </span>
+            </a>
+
+            <!-- Cart Dropdown -->
+            <div 
+              id="cartDropdown"
+              class="absolute right-0 mt-4 w-64 bg-white shadow-xl rounded-xl p-4 hidden border border-gray-100"></div>
+ <div class="space-y-2 max-h-52 overflow-y-auto">
+ <!-- Cart items here -->
+</div>
+ </div>
+</div>
+</div>
+</div>
+</div>
+</nav>
+</body>
+<script>
+let currentLang = "en";
+
+function toggleLanguage() {
+
+if(currentLang === "en"){
+currentLang = "ar";
+
+document.getElementById("langText").innerText = "EN";
+
+/* Navbar */
+document.querySelectorAll("nav a")[1].innerText = "الرئيسية";
+document.querySelectorAll("nav a")[2].innerText = "اتصل بنا";
+document.querySelectorAll("nav a")[3].innerText = "من نحن";
+document.querySelectorAll("nav a")[4].innerText = "زون بوت";
+document.querySelectorAll("nav a span")[0].innerText = "التسوق";
+
+/* Contact Section */
+document.querySelector("h2").innerText = "اتصل بنا";
+
+document.querySelector('label[for="name"]').innerText = "الاسم";
+document.querySelector('label[for="email"]').innerText = "البريد الإلكتروني";
+document.querySelector('label[for="message"]').innerText = "الرسالة";
+
+document.getElementById("name").placeholder = "اكتب اسمك";
+document.getElementById("email").placeholder = "اكتب بريدك الإلكتروني";
+document.getElementById("message").placeholder = "اكتب رسالتك";
+
+document.querySelector('button[type="submit"]').innerText = "إرسال";
+
+/* Footer */
+document.querySelector("footer p:nth-child(2)").innerText =
+"أفضل متجر لابتوب — أفضل سعر وجودة";
+
+document.querySelector("footer p:nth-child(3)").innerText =
+"© 2026 جميع الحقوق محفوظة";
+
+}else{
+
+currentLang = "en";
+
+document.getElementById("langText").innerText = "AR";
+
+/* Navbar */
+document.querySelectorAll("nav a")[1].innerText = "HOME";
+document.querySelectorAll("nav a")[2].innerText = "CONTACT";
+document.querySelectorAll("nav a")[3].innerText = "ABOUT";
+document.querySelectorAll("nav a")[4].innerText = "ZONBOT";
+document.querySelectorAll("nav a span")[0].innerText = "SHOPPING";
+
+/* Contact Section */
+document.querySelector("h2").innerText = "Contact Us";
+
+document.querySelector('label[for="name"]').innerText = "Name";
+document.querySelector('label[for="email"]').innerText = "Email";
+document.querySelector('label[for="message"]').innerText = "Message";
+
+document.getElementById("name").placeholder = "";
+document.getElementById("email").placeholder = "";
+document.getElementById("message").placeholder = "";
+
+document.querySelector('button[type="submit"]').innerText = "submit";
+
+/* Footer */
+document.querySelector("footer p:nth-child(2)").innerText =
+"Best laptop store — great prices and quality";
+
+document.querySelector("footer p:nth-child(3)").innerText =
+"© 2026 All rights reserved";
+}
+}
+</script>
+<script>
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function init() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      particles = [];
+      for (let i = 0; i < 100; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          vx: (Math.random() - 0.5) * 0.5,
+          vy: (Math.random() - 0.5) * 0.5
+        });
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = 'rgba(100, 150, 255, 0.5)';
+      ctx.strokeStyle = 'rgba(100, 150, 255, 0.1)';
+
+      particles.forEach((p, i) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+        if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2, 0, Math.PI * 5);
+        ctx.fill();
+
+        for (let j = i + 1; j < particles.length; j++) {
+          let p2 = particles[j];
+          let dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+          if (dist < 150) {
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.stroke();
+          }
+        }
+      });
+      requestAnimationFrame(draw);
+    }
+
+    window.addEventListener('resize', init);
+    init();
+    draw();
+  </script>
+
+<!-- Contact Section -->
+  <section class="container mx-auto px-4 py-16" data-aos="fade-right">
+   <h2 class="text-3xl font-bold text-gray-800 mb-8 text-center">
+    Contact Us
+   </h2>
+   <div class="max-w-lg mx-auto bg-white shadow-md rounded-lg p-8" data-aos="flip-up">
+    <!-- استبدل YOUR_EMAIL_HERE بإيميلك الحقيقي -->
+    <form action="https://formsubmit.co/tamrsalh17@gmail.com" method="POST">
+
+  <input type="hidden" name="_captcha" value="false">
+
+  <div class="mb-4">
+    <label for="name">Name</label>
+    <input
+      id="name"
+      name="name"
+      type="text"
+      required
+      class="w-full px-4 py-2 border rounded-lg"
+    />
+  </div>
+
+  <div class="mb-4">
+    <label for="email">Email</label>
+    <input
+      id="email"
+      name="email"
+      type="email"
+      required
+      class="w-full px-4 py-2 border rounded-lg"
+    />
+  </div>
+
+  <div class="mb-4">
+    <label for="message">Message</label>
+    <textarea
+      id="message"
+      name="message"
+      rows="4"
+      required
+      class="w-full px-4 py-2 border rounded-lg"
+    ></textarea>
+  </div>
+
+           <button id="submit" class="bg-blue-600 text-black px-4 py-2rounded-full hover:bg-blue-700 btn-hover">submit</button>
+</form>
+   </div>
+  </section>
+  <footer class="bg-gray-200 text-center p-6 mt-16 shadow-inner">
+    <p class="font-bold text-gray-800">PC & Laptop Shop</p>
+    <p class="text-sm text-gray-600">Best laptop store — great prices and quality</p>
+    <p class="text-xs text-gray-500">© 2026 All rights reserved</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <link rel="icon" type="image/png" href="images/logo6.png.png">
+    <title>Payment Methods</title>
+    <style>
+        :root{
+            --dark-gray:#2f2f2f;
+            --mid-gray:#6b7280;
+            --light-gray:#f3f4f6;
+            --border-gray:#d1d5db;
+            --success-green: #22c55e;
+        }
+        body{ margin:0; font-family: 'Segoe UI', Arial, sans-serif; background: var(--light-gray); color: var(--dark-gray); }
+        header{ background: var(--dark-gray); color:#fff; padding:15px 20px; display:flex; justify-content:space-between; align-items:center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .lang-btn{ background:#ffffff; color:#111; border:1px solid var(--border-gray); padding:8px 14px; border-radius:6px; font-weight:bold; cursor:pointer; transition: 0.3s; }
+        .lang-btn:hover { background: #eee; }
+        
+        .container{ max-width:800px; margin:40px auto; background:#fff; padding:30px; border-radius:10px; box-shadow:0 4px 12px rgba(0,0,0,.1); }
+        .total{ background:#f9fafb; padding:15px; border-radius:8px; margin-bottom:20px; font-weight:bold; font-size:18px; border:1px solid var(--border-gray); color: #111; text-align: center; }
+        
+        label{ display:block; margin-top:18px; font-weight:bold; font-size:14px; color: #444; }
+        input, select{ width:100%; padding:12px; margin-top:6px; border-radius:6px; border:1px solid var(--border-gray); font-size:14px; box-sizing: border-box; outline: none; transition: border 0.3s; }
+        input:focus, select:focus { border-color: var(--dark-gray); }
+        
+        .submit{ margin-top:30px; width:100%; background: var(--dark-gray); color: white; border: none; padding:16px; font-size:16px; font-weight:bold; border-radius:8px; cursor:pointer; transition: 0.3s; }
+        .submit:hover { background: #444; }
+        .submit:disabled { background: var(--mid-gray); opacity: 0.6; cursor: not-allowed; }
+        
+        footer{ background:#e4e4e4; text-align:center; margin-top:40px; padding:20px; font-size:14px; border-top: 1px solid var(--border-gray); }
+    </style>
+</head>
+<body>
+<header>
+    <h1 id="title" style="margin:0; font-size: 20px;">Payment Information</h1>
+    <button class="lang-btn" onclick="toggleLang()">AR / EN</button>
+</header>
+
+<div class="container">
+    <h2 id="formTitle">Enter Payment Details</h2>
+    <div class="total" id="totalPrice">Total: EGP0.00</div>
+
+    <label id="nameLabel">Full Name</label>
+    <input type="text" id="nameInput" placeholder="Enter your full name">
+
+    <label id="phoneLabel">Phone Number</label>
+    <input type="tel" id="phoneInput" placeholder="01xxxxxxxxx">
+
+    <label id="addressSection" style="font-size: 18px; border-bottom: 2px solid var(--light-gray); padding-bottom: 5px; margin-top: 30px;">Shipping Address</label>
+
+    <label id="governorateLabel">Governorate</label>
+    <select id="governorateInput">  </select>
+
+    <label id="cityLabel">City</label>
+    <input type="text" id="cityInput" placeholder="Enter city">
+
+    <label id="streetLabel">Street Address</label>
+    <input type="text" id="streetInput" placeholder="Street, building, apartment">
+
+    <label id="methodLabel">Payment Method</label>
+    <select id="methodSelect">
+        <option value="Cash">Cash on Delivery</option>
+        <option value="Bank">Bank Transfer</option>
+        <option value="Wallet">Mobile Wallet</option>
+        <option value="Visa">Visa / MasterCard</option>
+    </select>
+
+    <label id="numberLabel">Account / Wallet Number (Optional)</label>
+    <input type="text" id="numberInput" placeholder="Enter number if applicable">
+
+    <label id="noteLabel">Additional Notes</label>
+    <input type="text" id="noteInput" placeholder="Any special instructions?">
+
+    <button class="submit" id="submitBtn" onclick="confirmPayment()">Confirm Payment</button>
+</div>
+
+<footer>
+    <p><strong>PC & Laptop Shop</strong></p>
+    <p>© 2026 All rights reserved</p>
+</footer>
+
+<script>
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxdeRrgMDugELT09PrdS4aFdvV56_AmHPNMUW4nH94QcBJ2yQm7V7-LQBMY2XSRnHKB/exec"; 
+
+let isEnglish = true;
+const cart = JSON.parse(localStorage.getItem("cart")) || [];
+let total = cart.reduce((sum, item) => sum + (parseFloat(item.price) * (item.qty || 1)), 0);
+document.getElementById('totalPrice').innerText = `Total: EGP ${total.toFixed(0)}`;
+
+const governoratesEN = ["Select Governorate","Cairo","Giza","Alexandria","Dakahlia","Red Sea","Beheira","Fayoum","Gharbia","Ismailia","Menofia","Minya","Qalyubia","New Valley","Suez","Aswan","Assiut","Beni Suef","Port Said","Damietta","Sharkia","South Sinai","Kafr El Sheikh","Matrouh","Luxor","Qena","North Sinai","Sohag"];
+const governoratesAR = ["اختر المحافظة","القاهرة","الجيزة","الإسكندرية","الدقهلية","البحر الأحمر","البحيرة","الفيوم","الغربية","الإسماعيلية","المنوفية","المنيا","القليوبية","الوادي الجديد","السويس","أسوان","أسيوط","بني سويف","بورسعيد","دمياط","الشرقية","جنوب سيناء","كفر الشيخ","مطروح","الأقصر","قنا","شمال سيناء","سوهاج"];
+
+function loadGovernorates() {
+    const select = document.getElementById("governorateInput");
+    select.innerHTML = "";
+
+    const list = isEnglish ? governoratesEN : governoratesAR;
+
+    list.forEach((gov, index) => {
+        const option = document.createElement("option");
+
+        option.value = index === 0 ? "" : governoratesEN[index]; 
+        option.textContent = gov; 
+
+        select.appendChild(option);
+    });
+}
+
+loadGovernorates();
+
+function toggleLang() {
+    isEnglish = !isEnglish;
+    document.documentElement.dir = isEnglish ? "ltr" : "rtl";
+    loadGovernorates();
+    document.getElementById('title').innerText = isEnglish ? "Payment Information" : "بيانات الدفع";
+    document.getElementById('formTitle').innerText = isEnglish ? "Enter Payment Details" : "إدخال بيانات الدفع";
+    document.getElementById('nameLabel').innerText = isEnglish ? "Full Name" : "الاسم الكامل";
+    document.getElementById('phoneLabel').innerText = isEnglish ? "Phone Number" : "رقم الهاتف";
+    document.getElementById('addressSection').innerText = isEnglish ? "Shipping Address" : "عنوان الشحن";
+    document.getElementById('governorateLabel').innerText = isEnglish ? "Governorate" : "المحافظة";
+    document.getElementById('cityLabel').innerText = isEnglish ? "City" : "المدينة";
+    document.getElementById('streetLabel').innerText = isEnglish ? "Street Address" : "العنوان بالتفصيل";
+    document.getElementById('methodLabel').innerText = isEnglish ? "Payment Method" : "طريقة الدفع";
+    document.getElementById('numberLabel').innerText = isEnglish ? "Account / Wallet Number" : "رقم الحساب / المحفظة";
+    document.getElementById('noteLabel').innerText = isEnglish ? "Additional Notes" : "ملاحظات إضافية";
+    document.getElementById('submitBtn').innerText = isEnglish ? "Confirm Payment" : "تأكيد الدفع";
+    document.getElementById('totalPrice').innerText = isEnglish ? `Total: $${total.toFixed(2)}` : `الإجمالي: $${total.toFixed(2)}`;
+}
+
+async function confirmPayment() {
+    const fields = {
+        name: document.getElementById('nameInput').value.trim(),
+        phone: document.getElementById('phoneInput').value.trim(),
+        gov: document.getElementById('governorateInput').value,
+        city: document.getElementById('cityInput').value.trim(),
+        street: document.getElementById('streetInput').value.trim(),
+        method: document.getElementById('methodSelect').value,
+        number: document.getElementById('numberInput').value.trim(),
+        note: document.getElementById('noteInput').value.trim()
+    };
+
+    if (!fields.name || !fields.phone || !fields.gov || !fields.city || !fields.street) {
+        alert(isEnglish ? "Please fill all required fields!" : "من فضلك أكمل جميع البيانات المطلوبة!");
+        return;
+    }
+
+    const btn = document.getElementById('submitBtn');
+    btn.innerText = isEnglish ? "Processing..." : "جاري الإرسال...";
+    btn.disabled = true;
+
+    // تجميع المنتجات في نص واحد
+    const itemsList = cart.map(item => `${item.name} (x${item.qty || 1})`).join(" | ");
+
+    const data = {
+        name: fields.name,
+        phone: fields.phone,
+        governorate: fields.gov,
+        city: fields.city,
+        address: fields.street,
+        method: fields.method,
+        accountNumber: fields.number,
+        total: total.toFixed(2),
+        items: itemsList,
+        notes: fields.note
+    };
+
+    try {
+        await fetch(SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors', // لضمان العمل مع Google Script
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+
+         
+        alert(isEnglish ? "Order Sent Successfully!" : "تم إرسال الطلب بنجاح!");
+        localStorage.removeItem("cart");
+        window.location.href = "order-success.html";
+
+    } catch (error) {
+        console.error("Error:", error);
+        alert(isEnglish ? "Connection Error. Please try again." : "خطأ في الاتصال. حاول مرة أخرى.");
+        btn.disabled = false;
+        btn.innerText = isEnglish ? "Confirm Payment" : "تأكيد الدفع";
+    }
+}
+</script>
+</body>
+</html>

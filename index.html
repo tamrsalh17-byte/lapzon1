@@ -1,0 +1,2257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+   <link rel="icon" type="image/png" href="images/logo1.png.jpeg">
+  <!-- Language Button -->
+      <button onclick="toggleLanguage()"
+        class="bg-blue-600 text-white px-3 py-1 rounded-full hover:bg-blue-700 transition text-sm">
+        🌐 <span id="langText">EN</span>
+      </button>
+  <title>Labzon</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet"/>
+  <style>
+    .product-card:hover { transform: translateY(-10px); box-shadow: 0 10px 20px rgba(0,0,0,0.2); transition: all 0.3s ease; }
+    .btn-hover:hover { transform: scale(1.05); transition: transform 0.2s ease; }
+
+    #productModal { display:none; position: fixed; inset:0; background: rgba(0,0,0,0.5); justify-content:center; align-items:center; z-index:50; }
+    #productModal.active { display:flex; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in { animation: fadeIn 1s ease-out; }
+
+    body {
+      margin: 0;
+      background-color: #ffffff;
+      color: black;
+      overflow-x: hidden;
+    }
+
+    #bg-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -4;
+    }
+  </style>
+  <style>
+nav {
+    display: flex;
+    gap: 1px;
+}
+
+nav a {
+    text-decoration: none;
+    color: #111827;
+    padding: 3px 3px;
+    font-weight: 600;
+    border-radius: 99px;
+    transition: all 0.35s ease;
+    position: relative;
+}
+
+nav a:hover {
+    color: white;
+    background: linear-gradient(
+        135deg,
+        rgba(59, 130, 246, 0.95),
+        rgba(99, 102, 241, 0.95)
+    );
+    transform: translateY(-4px) scale(1.05);
+    box-shadow:
+        0 10px px rgba(59, 130, 246, 0.4),
+        0 0 20px rgba(99, 102, 241, 0.3);
+}
+
+nav a::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -4px;
+    width: 0;
+    height: 3px;
+    background: #3b82f6;
+    border-radius: 999px;
+    transition: all 0.3s ease;
+    transform: translateX(-50%);
+}
+
+nav a:hover::after {
+    width: 30%;
+}
+    .product-card:hover { transform: translateY(-10px); box-shadow: 0 10px 20px rgba(0,0,0,0.2); transition: all 0.3s ease; }
+    .btn-hover:hover { transform: scale(1.05); transition: transform 0.2s ease; }
+    #productModal { display:none; position: fixed; inset:0; background: rgba(0,0,0,0.5); justify-content:center; align-items:center; z-index:50; }
+    #productModal.active { display:flex; }
+ /* Custom animations for hover effects */
+    .product-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+      transition: all 0.3s ease;
+    } 
+    .btn-hover:hover {
+      transform: scale(1.05);
+      transition: transform 0.2s ease;
+    }
+    /* Fade-in animation for main section */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in {
+      animation: fadeIn 1s ease-out;
+    }
+    /* Bounce animation for buttons */
+    @keyframes bounce {
+      0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-10px); }
+      60% { transform: translateY(-5px); }
+    }
+    .bounce-in {
+      animation: bounce 2s infinite;
+    }
+    /* Slide-in from left for About section */
+    @keyframes slideInLeft {
+      from { opacity: 0; transform: translateX(-100px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .slide-in-left {
+      animation: slideInLeft 1s ease-out;
+    }
+    /* Pulse animation for footer icons */
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+    .pulse:hover {
+      animation: pulse 1s infinite;
+    }
+    /* Back to top button */
+    #backToTop {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      display: none;
+      background-color: #4A5568;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      cursor: pointer;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+      transition: all 0.3s ease;
+    }
+    #backToTop:hover {
+      background-color: #ffffff;
+      transform: scale(1.1);
+    }
+
+     /* خلفية ثابتة كأساس */
+    body {
+      margin: 0;
+      background-color: #ffffff; 
+      color: rgb(0, 0, 0);
+      overflow-x: hidden;
+    }
+
+    /* الـ Canvas اللي هيترسم عليه الحركة */
+    #bg-canvas {
+      position: fixed;
+      top: 1000;
+      left: 1000;
+      width: 100%;
+      height: 100%;
+      z-index: -4; /* يخليها ورا كل حاجة */
+    }
+
+    
+    /* ستايلاتك الأصلية */
+    .product-card { 
+      background: rgba(255, 255, 255, 0.9);
+      transition: all 0.3s ease; 
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .product-card:hover { transform: translateY(-10px); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5); }
+    .btn-hover:hover { transform: scale(1.05); transition: transform 0.2s ease; }
+    
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(100%); } to { opacity: 1; transform: translateY(0); } }
+    .fade-in { animation: fadeIn 1s ease-out; }
+  </style>
+</head>
+<body class="bg-gray-100"></body>
+<canvas id="bg-canvas"></canvas>
+<!-- Navbar -->
+<nav class="bg-white shadow-md sticky top-0 z-50">
+  <div class="container mx-auto px-5 py-4 flex items-center justify-between">
+
+    <!-- Logo -->
+    <div class="flex items-center w-1/3">
+      <img src="images/logo lapzon.png" alt="Logo" width="150"/>
+    </div>
+
+    <!-- Title -->
+    <div class="w-1/3 flex justify-center">
+      <a href="index.html" class="text-3xl font-extrabold text-gray-800">PC & Laptop Shop</a></div>
+
+    <!-- Links -->
+  <div class="w-1/3 flex justify-end items-center space-x-6">
+ <div class="hidden md:flex items-center space-x-3 text-lg font-medium text-gray-700">
+
+      <a id="homeLink" href="index.html"class="class= hover:text-blue-600:text-white transition"> HOME</a>
+
+      <a id="contactLink" href="Contact.html" target="_blank"class="class= hover:text-blue-600:text-white transition">CONTACT</a>
+
+      <a id="aboutLink" href="about us.html" target="_blank"class="class= hover:text-blue-600:text-white transition">ABOUT</a>
+
+      <a id="zonbotLink" href="ZonBot.html" target="_blank"class="class= hover:text-blue-600:text-white transition"> ZONBOT </a>
+         <!-- Cart -->
+          <div class="relative">
+            <a 
+              href="shopping.html" 
+              target="_blank" 
+              class="flex items-center space-x-2 hover:text-blue-600"
+            >
+              <span>SHOPPING</span>
+              <i class="fas fa-shopping-cart text-2xl"></i>
+
+              <span 
+                id="cartCount"
+                class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full px-2 py-0.5 shadow"
+              >
+                0
+              </span>
+            </a>
+
+            <!-- Cart Dropdown -->
+            <div 
+              id="cartDropdown"
+              class="absolute right-0 mt-4 w-64 bg-white shadow-xl rounded-xl p-4 hidden border border-gray-100"></div>
+ <div class="space-y-2 max-h-52 overflow-y-auto">
+ <!-- Cart items here -->
+</div>
+ </div>
+</div>
+</div>
+</div>
+</div>
+</nav>
+
+<!-- MAIN -->
+<section class="bg-gray-200 py-20 fade-in">
+  <div class="container mx-auto px-4 text-center">
+
+    <h1 class="text-4xl font-bold text-gray-800 mb-4">
+      Welcome to the Best PC & Laptop Shop
+    </h1>
+
+    <p class="text-gray-600 mb-8">
+      Find the best deals on the latest PCs and laptops.
+    </p>
+      <a class="bg-gray-600 text-black px-6 py-3 rounded-full hover:bg-gray-700 btn-hover bounce-in inline-block" href="#" data-aos="fade-up" data-aos-delay="400">Shop Now</a>
+    </div>
+  </section>
+<br> 
+<h2 class="text-3xl font-bold text-center mb-8">Featured Products</h2>
+<br>
+<!-- Filter Controls -->
+    <div class="mb-8 flex flex-wrap gap-4 justify-center" id="filters">
+      <label for="categoryFilter" class="sr-only">Filter by Category</label>
+      <select id="categoryFilter" class="px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600">
+      <option value="">ALL CATEGORIES  </option>
+      <option value="parts motherboard jo"> MOTHERBOARD </option>
+      <option value="parts monitor sn">MONITOR  </option> 
+      <option value="macbook">MACBOOK  </option> 
+      <option value="legion">LEGION </option> 
+      <option value="dell"> DELL</option>
+      <option value="tuf"> TUF</option>
+       <option value="parts ram bo">RAM</option> 
+      <option value="hp">HP</option>
+      <option value="parts pc ho">PC</option> 
+      </select>
+      <label for="minPriceFilter" class="sr-only">Minimum Price</label>
+      <input type="number" id="minPriceFilter" placeholder="Min Price ($)" class="px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600" min="0" />
+      <label for="maxPriceFilter" class="sr-only">Maximum Price</label>
+      <input type="number" id="maxPriceFilter" placeholder="Max Price ($)" class="px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600" min="0" />
+      <button id="applyFilters" class="bg-blue-600 text-black px-4 py-2 rounded-lg hover:bg-blue-700 btn-hover">Apply Filters</button>
+      <button id="clearFilters" class="bg-gray-500 text-black px-4 py-2 rounded-lg hover:bg-gray-600 btn-hover">Clear Filters</button>
+    </div>
+    <!-- No Products Message -->
+    <div id="noProducts" class="text-center text-gray-600 mb-8" style="display: none;">No products match your filters. Try adjusting them!</div>
+<section class="container mx-auto px-4 py-16">
+  <div id="productGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"> 
+  <!-- Product 1 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="z-10" data-aos-delay="50" data-category="hp" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="100" src="images/Product 1.jpg" width="100"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">HP EliteBook 840 G8</h3>
+          <pre>
+
+• <small>32GB</small> 
+• <small>RAM 256GB</small> 
+• <small>WINDOWS 11</small> 
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP24,950</s>  EGP23,950 </span>
+           <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="HP EliteBook 840 G8"
+  data-price="23950"
+  data-img="images/Product 1.jpg">
+    إضافة إلى السلة
+</button>
+          </div>
+        </div>
+      </div>
+      <!-- Product 2 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="zoom-in" data-aos-delay="200" data-category="hp" data-price="999.99">
+        <img alt="Sleek ultrabook laptop with a thin profile" class="w-full h-64 object-cover" height="100" src="images/Product 2.jpg" width="100"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">HP ZBook 14U G6</h3>
+           <pre>
+
+• <small>Core i5 8th</small> 
+• <small>RAM 256GB</small> 
+• <small>WINDOWS 11 </small> 
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP19,000</s> EGP17,000</span>
+            <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="HP ZBook 14U G6 "
+  data-price="17000.0"
+  data-img="images/Product 2.jpg">
+    إضافة إلى السلة
+</button>
+
+          </div>
+        </div>
+      </div>
+       <!-- Product 3 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="zoom-in" data-aos-delay="100" data-category="hp" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="400" src="images/Product 3.jpg" width="600"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800"> HP Pavilion 15</h3>
+          <pre>
+
+• <small>SSD: 256GB</small> 
+• <small>Core™ i5</small> 
+• <small>WINDOWS 11</small> 
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP48,999</s>  EGP47,500</span>
+           <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="HP Pavilion 15 "
+  data-price="47500"
+  data-img="images/Product 3.jpg">
+    إضافة إلى السلة
+</button>
+
+          </div>
+        </div>
+      </div>
+       <!-- Product 4 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="zoom-in" data-aos-delay="100" data-category="dell" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="400" src="images/Product 4.jpg" width="600"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">Dell Latitude 9430 laptop</h3>
+          <pre>
+
+• <small>intel Core™ i5 </small> 
+• <small>SSD: 256GB</small> 
+• <small>WINDOWS 11</small> 
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP22,000</s> EGP20,000</span>
+             <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="Dell Latitude 9430 laptop "
+  data-price="20000"
+  data-img="images/Product 4.jpg">
+    إضافة إلى السلة
+</button>
+
+          </div>
+        </div>
+      </div>
+       <!-- Product 5 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="zoom-in" data-aos-delay="100" data-category="dell" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="400" src="images/Product 5.jpg" width="600"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">Dell Inspiron 15 7000 Gaming Laptop</h3>
+          <pre>
+
+• <small>8GB DDR4</small> 
+• <small>32GB</small> 
+• <small>WINDOWS 11</small> 
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP27,500</s> EGP26,500</span>
+             <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="Dell Inspiron 15 7000 Gaming Laptop "
+  data-price="26500"
+  data-img="images/Product 5.jpg">
+    إضافة إلى السلة
+</button>
+
+          </div>
+        </div>
+      </div>
+       <!-- Product 6 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="zoom-in" data-aos-delay="100" data-category="dell" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="400" src="images/product 6.webp" width="600"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">Dell XPS 9305</h3>
+          <pre>
+
+• <small>8GB</small> 
+• <small>256GB</small> 
+• <small>WINDOWS 11</small> 
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP21,000</s>  EGP20,000</span>
+           <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="Dell XPS 9305 "
+  data-price="20000"
+  data-img="images/Product 6.WEBP">
+    إضافة إلى السلة
+</button>
+
+          </div>
+        </div>
+      </div>
+       <!-- Product 7 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="zoom-in" data-aos-delay="100" data-category="macbook" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="400" src="images/Product 7.jpg" width="600"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">Apple MacBook Air</h3>
+          <pre>
+
+• <small>512 GB</small> 
+• <small>8GB</small> 
+• <small>Mac OS </small> 
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP58,900</s> EGP57,000</span>
+            <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="Apple MacBook Air "
+  data-price="57000"
+  data-img="images/Product 7.jpg">
+    إضافة إلى السلة
+</button>
+
+          </div>
+        </div>
+      </div>
+       <!-- Product 8 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="zoom-in" data-aos-delay="100" data-category="macbook" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="400" src="images/product 8.jpg" width="600"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">Apple 14-in MacBook Pro M5</h3>
+          <pre>
+
+• <small>1TP</small> 
+• <small>16GB </small> 
+• <small>Mac OS</small> 
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>$EGP127,000  </s> EGP100,000 </span>
+             <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="Apple MacBook Air "
+  data-price="100000"
+  data-img="images/Product 8.jpg">
+    إضافة إلى السلة
+</button>
+
+          </div>
+        </div>
+      </div>
+       <!-- Product 9 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="zoom-in" data-aos-delay="100" data-category="macbook" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="400" src="images/product 9.jpg" width="600"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">Macbook Pro 14inch M1 Pro</h3>
+          <pre>
+
+• <small>16GB</small> 
+• <small>512GB</small> 
+• <small>Mac OS</small> 
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP110,000</s> EGP99,000</span>
+            <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="Macbook Pro 14inch M1 Pro "
+  data-price="99000"
+    data-img="images/Product 9.jpg">
+    إضافة إلى السلة
+</button>
+
+          </div>
+        </div>
+      </div>
+       <!-- Product 10 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="zoom-in" data-aos-delay="100" data-category="legion" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="400" src="images/product 10.jpg" width="600"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">Lenovo Legion Pro 7</h3>
+          <pre>
+
+• <small>1 TB</small> 
+• <small>INTEL CORE I7</small> 
+• <small>WINDOWS 11</small> 
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP79,999</s> EGP78,800</span>
+             <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="Lenovo Legion Pro 7 "
+  data-price="78800"
+  data-img="images/Product 10.jpg">
+    إضافة إلى السلة
+</button>
+
+          </div>
+        </div>
+      </div>
+       <!-- Product 11 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="zoom-in" data-aos-delay="100" data-category="legion" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="400" src="images/product 11.jpg" width="600"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">Lenovo Legion 9i </h3>
+          <pre>
+
+• <small>RTX 4060</small> 
+• <small>16GB RAM</small> 
+• <small>WINDOWS 11</small> 
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP99,200</s> EGP98,200</span>
+            <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="Lenovo Legion 9i  "
+  data-price="98200"
+  data-img="images/Product 11.jpg">
+    إضافة إلى السلة
+</button>
+
+          </div>
+        </div>
+      </div>
+       <!-- Product 12 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="zoom-in" data-aos-delay="100" data-category="legion" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="400" src="images/product 12.jpg" width="600"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">Lenovo Legion 7</h3>
+          <pre>
+
+• <small>1TB</small> 
+• <small>16GB</small> 
+• <small>WINDOWS 11</small> 
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP58,999</s>  EGP56,500</span>
+             <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="Lenovo Legion 7 "
+  data-price="56500"
+  data-img="images/Product 12.jpg">
+    إضافة إلى السلة
+</button>
+
+          </div>
+        </div>
+      </div>
+       <!-- Product 13 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="zoom-in" data-aos-delay="100" data-category="tuf" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="400" src="images/product 13.jpg" width="600"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">Asus Rog Strix G513M Ryzen 9 </h3>
+          <pre>
+
+• <small>16GB</small> 
+• <small>512GB</small> 
+• <small>WINDOWS 11</small> 
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP118,500</s>  EGP116,500</span>
+             <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="Asus Rog Strix G513M Ryzen 9  "
+  data-price="116500"
+  data-img="images/Product 13.jpg">
+    إضافة إلى السلة
+</button>
+
+          </div>
+        </div>
+      </div>
+       <!-- Product 14 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="zoom-in" data-aos-delay="100" data-category="tuf" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="400" src="images/product 14.jpg" width="600"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">Asus Strix SCAR II</h3>
+          <pre>
+
+• <small>1TB</small> 
+• <small>INTEL CORE I7</small> 
+• <small>WINDOWS 11</small> 
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP76,500</s> EGP74,500</span>
+             <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="Asus Strix SCAR II "
+  data-price="74500"
+  data-img="images/Product 14.jpg">
+    إضافة إلى السلة
+</button>
+
+          </div>
+        </div>
+      </div>
+       <!-- Product 15 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="zoom-in" data-aos-delay="100" data-category="tuf" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="400" src="images/product 15.jpg" width="600"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">Asus Rog Strix G531GT</h3>
+          <pre>
+
+• <small>16 GB </small> 
+• <small>512 GB</small> 
+• <small>WINDOWS 11</small> 
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP118,500</s> EGP116,500</span>
+            <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="Asus Rog Strix G531GT "
+  data-price="116500"
+  data-img="images/Product 15.jpg">
+    إضافة إلى السلة
+</button>
+
+          </div>
+        </div>
+      </div>
+      <!-- Product 16 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="z-10" data-aos-delay="50" data-category="parts ram bo" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="100" src="images/product 16.jpg" width="100"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">High CORSAIR VENGEANCE RGB 32GB (2x16GB) DDR5 6400MHz CL36 RAM Black</h3>
+          <pre>
+
+• <small>DDR5 kit (2x16GB) for high-performance PCs</small> 
+• <small>6400MHz memory speed</small> 
+• <small>XMP 3.0 ready for easy overclocking</small> 
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP32,500</s> EGP31,500</span>
+            <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="High CORSAIR VENGEANCE RGB 32GB (2x16GB) DDR5 6400MHz CL36 RAM Black "
+  data-price="31500"
+  data-img="images/Product 16.jpg">
+    إضافة إلى السلة
+</button>
+
+          </div>
+        </div>
+      </div>
+      <!-- Product 17 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="z-10" data-aos-delay="50" data-category="parts ram bo" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="100" src="images/product 17.jpg" width="100"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">Trident Z5 Neo RGB Series 32GB (2x16GB) DDR5 Dual Channel Desktop Memory Kit</h3>
+         <pre>
+
+• <small>DDR5 6000 (PC5 48000)</small>
+• <small>CAS Latency 30</small>
+• <small>Voltage 1.35V</small>
+         </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP14,500</s> EGP12,500</span>
+           <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="Trident Z5 Neo RGB Series 32GB (2x16GB) DDR5 Dual Channel Desktop Memory Kit "
+  data-price="12500"
+  data-img="images/Product 17.jpg">
+    إضافة إلى السلة
+</button>
+
+          </div>
+        </div>
+      </div>
+      <!-- Product 18 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="z-10" data-aos-delay="50" data-category="parts ram bo" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="100" src="images/product 18.jpg" width="100"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">G.SKILL Trident Z5 RGB Black, DDR5, 32GB, 6000MHz, CL30</h3>
+         <pre>
+
+• <small>Capacity: 32 GB</small>
+• <small>Maximum frequency: 6000 MHz</small>
+• <small>Voltage 1.35V</small>
+
+         </pre>
+         
+          <div class="mt-4 flex justify-between items-center /div>">
+            <span class="text-gray-800 font-bold  "><s>EGP14,500</s> EGP12,500</span>
+             <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="G.SKILL Trident Z5 RGB Black, DDR5, 32GB, 6000MHz, CL30"
+  data-price="12500"
+  data-img="images/Product 18.jpg">
+    إضافة إلى السلة
+</button>
+
+          </div>
+        </div>
+      </div>
+      <!-- Product 19 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="z-10" data-aos-delay="50" data-category="parts ram bo" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="100" src="images/product 19.jpg" width="100"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">Corsair Vengeance LPX 16GB (2x8GB) DDR4-3200</h3>
+        <pre>
+
+• <small>Capacity: 16GB (2x8GB)</small>
+• <small>Speed: 3200MHz</small>
+• <small>Type: DDR4</small>
+
+        </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP9,000</s> EGP7,000</span>
+             <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="Corsair Vengeance LPX 16GB (2x8GB) DDR4-3200 "
+  data-price="7000"
+  data-img="images/Product 19.jpg">
+    إضافة إلى السلة
+</button>
+
+          </div>
+        </div>
+      </div>
+      <!-- Product 20 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="z-10" data-aos-delay="50" data-category="parts ram bo" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="100" src="images/product 20.jpg" width="100"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">G.Skill Trident Z RGB 32GB (2x16GB) DDR4-3600</h3>
+          <pre>
+
+• <small>Capacity: 32GB (2x16GB)</small>
+• <small>Speed: 3600MHz</small>
+• <small>Type: DDR4</small>
+
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP14,500</s> EGP13,500</span>
+             <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="G.Skill Trident Z RGB 32GB (2x16GB) DDR4-3600 "
+  data-price="13500"
+  data-img="images/Product 20.jpg">
+    إضافة إلى السلة
+</button>
+
+          </div>
+        </div>
+      </div>
+      <!-- Product 21 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="z-10" data-aos-delay="50" data-category="parts ram bo" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="100" src="images/product 21.jpg" width="100"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">Kingston HyperX Fury 8GB DDR4-2666</h3>
+          <pre>
+
+• <small>Capacity: 8GB</small>
+• <small>Speed: 2666MHz</small>
+• <small>Type: DDR4</small>
+            
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP4,950</s> EGP3,950</span>
+             <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="Kingston HyperX Fury 8GB DDR4-2666 "
+  data-price="3950"
+  data-img="images/Product 21.jpg">
+    إضافة إلى السلة
+</button>
+
+          </div>
+        </div>
+      </div>
+      <!-- Product 22 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="z-10" data-aos-delay="50" data-category="parts ram bo" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="100" src="images/product 22.jpg" width="100"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">Corsair Dominator Platinum 64GB (4x16GB) DDR4-3200</h3>
+        <pre>
+
+• <small>Capacity: 64GB (4x16GB)</small>
+• <small>Speed: 3200MHz</small>
+• <small>Type: DDR4</small>
+
+        </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP8,000.</s> EGP7,000</span>
+             <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="Corsair Dominator Platinum 64GB (4x16GB) DDR4-3200 "
+  data-price="7000"
+  data-img="images/Product 22.jpg">
+    إضافة إلى السلة
+</button>
+
+          </div>
+        </div>
+      </div>
+      <!-- Product 23 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="z-10" data-aos-delay="50" data-category="parts ram bo" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="100" src="images/product 23.jpg" width="100"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">G.Skill Ripjaws V 16GB (2x8GB) DDR4-3200</h3>
+          <pre>
+          
+• <small>Capacity: 16GB (2x8GB)</small>
+• <small>Speed: 3200MHz</small>
+• <small>Type: DDR4</small>
+
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP10,500</s> EGP9,500</span>
+             <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="G.Skill Ripjaws V 16GB (2x8GB) DDR4-3200 "
+  data-price="9500"
+  data-img="images/Product 23.jpg">
+    إضافة إلى السلة
+</button>
+
+          </div>
+        </div>
+      </div>
+      <!-- Product 24 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="z-10" data-aos-delay="50" data-category="parts ram bo" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="100" src="images/product 24.jpg" width="100"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">TeamGroup T-Force XTREEM 32GB (2x16GB) DDR4-3600</h3>
+          <pre>
+
+• <small>Capacity: 32GB (2x16GB)</small>
+• <small>Speed: 3600MHz</small>
+• <small>Type: DDR4</small>  
+
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP15,500</s> EGP14,500</span>
+             <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="TeamGroup T-Force XTREEM 32GB (2x16GB) DDR4-3600 "
+  data-price="14500"
+  data-img="images/Product 24.jpg">
+    إضافة إلى السلة
+</button>
+          </div>
+        </div>
+      </div>
+      <!-- Product 25 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="z-10" data-aos-delay="50" data-category="parts ram bo" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="100" src="images/product 25.jpg" width="100"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">Corsair Vengeance RGB Pro 16GB (2x8GB) DDR4-3200</h3>
+          <pre>
+
+• <small>Capacity: 16GB (2x8GB)</small>
+• <small>Speed: 3200MHz</small>
+• <small>Type: DDR4</small>
+
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP15,500</s> EGP13,500</span>
+             <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="Corsair Vengeance RGB Pro 16GB (2x8GB) DDR4-3200 "
+  data-price="13500"
+  data-img="images/Product 25.jpg">
+    إضافة إلى السلة
+</button>
+          </div>
+        </div>
+      </div>
+      <!-- Product 26 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="z-10" data-aos-delay="50" data-category="parts ram bo" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="100" src="images/product 26.jpg" width="100"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">Crucial Ballistix MAX 32GB (2x16GB) DDR4-4400</h3>
+          <pre>
+
+• <small>Capacity: 32GB (2x16GB)</small>
+• <small>Speed: 4400MHz</small>
+• <small>Type: DDR4</small>
+
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP16,500.</s> $EGP14,500.</span>
+             <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="Crucial Ballistix MAX 32GB (2x16GB) DDR4-4400 "
+  data-price="14500"
+  data-img="images/Product 26.jpg">
+    إضافة إلى السلة
+</button>
+          </div>
+        </div>
+      </div>
+      <!-- Product 27 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="z-10" data-aos-delay="50" data-category="parts ram bo" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="100" src="images/product 27.jpg" width="100"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">ADATA XPG Spectrix D60G 16GB (2x8GB) DDR4-3200</h3>
+          <pre>
+
+• <small>Capacity: 16GB (2x8GB)</small>
+• <small>Speed: 3200MHz</small>
+• <small>Type: DDR4</small>
+
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP10,500</s> EGP9,500</span>
+             <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="ADATA XPG Spectrix D60G 16GB (2x8GB) DDR4-3200 "
+  data-price="9500"
+  data-img="images/Product 27.jpg">
+    إضافة إلى السلة
+</button>
+
+          </div>
+        </div>
+      </div>
+      <!-- Product 28 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="z-10" data-aos-delay="50" data-category="parts ram bo" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="100" src="images/product 28.jpg" width="100"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">Patriot Viper Steel 16GB (2x8GB) DDR4-3600</h3>
+          <pre>
+
+• <small>Capacity: 16GB (2x8GB)</small>
+• <small>Speed: 3600MHz</small>
+• <small>Type: DDR4</small>
+
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP10,000</s> EGP9,000</span>
+             <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="Patriot Viper Steel 16GB (2x8GB) DDR4-3600 "
+  data-price="9000"
+  data-img="images/Product 28.jpg">
+    إضافة إلى السلة
+</button>
+
+          </div>
+        </div>
+      </div>
+      <!-- Product 29 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="z-10" data-aos-delay="50" data-category="parts ram bo" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="100" src="images/product 29.jpg" width="100"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">G.Skill Trident Z Neo 32GB (2x16GB) DDR4-3600</h3>
+         <pre>
+          
+• <small>Capacity: 32GB (2x16GB)</small>
+• <small>Speed: 3600MHz</small>
+• <small>Type: DDR4</small>
+
+         </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP9,500</s> EGP8,500</span>
+             <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="G.Skill Trident Z Neo 32GB (2x16GB) DDR4-3600 "
+  data-price="8500"
+  data-img="images/Product 29.jpg">
+    إضافة إلى السلة
+</button>
+
+          </div>
+        </div>
+      </div>
+      <!-- Product 30 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="z-10" data-aos-delay="50" data-category="parts ram bo" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="100" src="images/product 30.jpg" width="100"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">Corsair Vengeance LPX 32GB (2x16GB) DDR4-3200</h3>
+          <pre>
+
+• <small>Capacity: 32GB (2x16GB)</small>
+• <small>Speed: 3200MHz</small>
+• <small>Type: DDR4</small>
+
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP11,500</s> EGP10,500</span>
+             <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="Corsair Vengeance LPX 32GB (2x16GB) DDR4-3200 "
+  data-price="10500"
+  data-img="images/Product 30.jpg">
+    إضافة إلى السلة
+</button>
+
+          </div>
+        </div>
+      </div>
+      <!-- Product 31 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="z-10" data-aos-delay="50" data-category="parts ram bo" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="100" src="images/product 31.jpg" width="100"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">Kingston Fury Beast 16GB (2x8GB) DDR4-3200</h3>
+          <pre>
+
+• <small>Capacity: 16GB (2x8GB)</small>
+• <small>Speed: 3200MHz</small>
+• <small>Type: DDR4</small>
+
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s> EGP4,500</s> EGP3,500</span>
+             <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="Kingston Fury Beast 16GB (2x8GB) DDR4-3200 "
+  data-price="3500"
+  data-img="images/Product 31.jpg">
+    إضافة إلى السلة
+</button>
+
+          </div>
+        </div>
+      </div>
+      <!-- Product 32 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="z-10" data-aos-delay="50" data-category="parts ram bo" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="100" src="images/product 32.jpg" width="100"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">TeamGroup T-Force Vulcan Z 16GB (2x8GB) DDR4-3200</h3>
+          <pre>
+
+• <small>Capacity: 16GB (2x8GB)</small>
+• <small>Speed: 3200MHz</small>
+• <small>Type: DDR4</small>  
+
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP15,900</s> EGP14,900</span>
+             <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="TeamGroup T-Force Vulcan Z 16GB (2x8GB) DDR4-3200 "
+  data-price="14900"
+  data-img="images/Product 32.jpg">
+    إضافة إلى السلة
+</button>
+
+          </div>
+        </div>
+      </div>
+      <!-- Product 33 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="z-10" data-aos-delay="50" data-category="parts ram bo" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="100" src="images/product 33.jpg" width="100"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">Crucial Ballistix 16GB (2x8GB) DDR4-3200</h3>
+        <pre>
+
+• <small>Capacity: 16GB (2x8GB)</small>
+• <small>Speed: 3200MHz</small>
+• <small>Type: DDR4</small>
+
+         </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP9,400</s> EGP7,500</span>
+             <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="Crucial Ballistix 16GB (2x8GB) DDR4-3200 "
+  data-price="7500"
+  data-img="images/Product 33.jpg">
+    إضافة إلى السلة
+</button>
+
+          </div>
+        </div>
+      </div>
+      
+      <!-- Product 34 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="z-10" data-aos-delay="50" data-category="parts motherboard jo" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="100" src="images/product 34.jpg" width="100"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">ASUS ROG Strix B550-F Gaming</h3>
+          <pre>
+
+• <small>Chipset: B550</small>
+• <small>Socket: AM4</small>
+• <small>RAM: 4x DDR4 5100MHz</small>
+
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP27,500</s> EGP26,500</span>
+            <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="ASUS ROG Strix B550-F Gaming "
+  data-price="26500"
+  data-img="images/Product 34.jpg">
+    إضافة إلى السلة
+</button>
+          </div>
+        </div>
+      </div>
+      <!-- Product 35-->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="z-10" data-aos-delay="50" data-category="parts motherboard jo" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="100" src="images/product 35.jpg" width="100"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">MSI MPG Z490 Gaming Plus</h3>
+          <pre>
+
+• <small>Chipset: Z490</small>
+• <small>Socket: LGA1200</small>
+• <small>RAM: 4x DDR4 4800MHz</small>
+
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP12,499.</s>EGP10,500.</span>
+            <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="MSI MPG Z490 Gaming Plus "
+  data-price="10500"
+  data-img="images/Product 35.jpg">
+    إضافة إلى السلة
+</button>
+          </div>
+        </div>
+      </div>
+      <!-- Product 36 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="z-10" data-aos-delay="50" data-category="parts motherboard jo" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="100" src="images/product 36.jpg" width="100"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">Gigabyte X570 AORUS Elite</h3>
+          <pre>
+
+• <small>Chipset: X570</small>
+• <small>Socket: AM4</small>
+• <small>PCIe 4.0</small>
+
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP20,000.</s> EGP19,000.</span>
+            <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="Gigabyte X570 AORUS Elite "
+  data-price="19000"
+  data-img="images/Product 36.jpg">
+    إضافة إلى السلة
+</button>
+          </div>
+        </div>
+      </div>
+      <!-- Product 37-->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="z-10" data-aos-delay="50" data-category="parts motherboard jo" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="100" src="images/product 37.jpg" width="100"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">ASRock B450 Steel Legend</h3>
+          <pre>
+
+• <small>Chipset: B450</small>
+• <small>Socket: AM4</small>
+• <small>RGB LED</small>
+
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP5,500</s> EGP4,200</span>
+            <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="ASRock B450 Steel Legend "
+  data-price="4200"
+  data-img="images/Product 37.jpg">
+    إضافة إلى السلة
+</button>
+          </div>
+        </div>
+      </div>
+      <!-- Product 38 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="z-10" data-aos-delay="50" data-category="parts motherboard jo" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="100" src="images/product 38.jpg" width="100"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">ASUS TUF Gaming X570-Plus</h3>
+          <pre>
+
+• <small>Chipset: X570</small>
+• <small>Socket: AM4</small>
+• <small>WiFi 6</small>
+
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP11,500</s> EGP10,500</span>
+            <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="ASUS TUF Gaming X570-Plus "
+  data-price="10500"
+  data-img="images/Product 38.jpg">
+    إضافة إلى السلة
+</button>
+          </div>
+        </div>
+      </div>
+      <!-- Product 39 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="z-10" data-aos-delay="50" data-category="parts motherboard jo" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="100" src="images/product 39.jpg" width="100"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">MSI MAG B550 Tomahawk</h3>
+          <pre>
+
+• <small>Chipset: B550</small>
+• <small>Socket: AM4</small>
+• <small>PCIe 4.0</small>
+
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP12,500</s> EGP11,500</span>
+            <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="MSI MAG B550 Tomahawk "
+  data-price="11500"
+  data-img="images/Product 39.jpg">
+    إضافة إلى السلة
+</button>
+          </div>
+        </div>
+      </div>
+      <!-- Product 40-->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="z-10" data-aos-delay="50" data-category="parts motherboard jo" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="100" src="images/product 40.jpg" width="100"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">Gigabyte Z690 AORUS Elite</h3>
+          <pre>
+
+• <small>Chipset: Z690</small>
+• <small>Socket: LGA1700</small>
+• <small>DDR5 Support</small>
+
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP20,500</s> EGP19,500</span>
+            <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="Gigabyte Z690 AORUS Elite "
+  data-price="19500"
+  data-img="images/Product 40.jpg">
+    إضافة إلى السلة
+</button>
+          </div>
+        </div>
+      </div>
+      <!-- Product 41 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="z-10" data-aos-delay="50" data-category="parts motherboard jo" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="100" src="images/product 41.jpg" width="100"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">ASROCK X670E Pro RS</h3>
+         <pre>
+
+• <small>Socket: AM5</small>
+• <small>USB 3.2 Gen2x2</small>
+• <small>DDR5 Support</small>
+
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP17,500</s> EGP16,500</span>
+            <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="ASROCK X670E Pro RS "
+  data-price="16500"
+  data-img="images/Product 41.jpg">
+    إضافة إلى السلة
+</button>
+          </div>
+        </div>
+      </div>
+      <!-- Product 42-->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="z-10" data-aos-delay="50" data-category="parts motherboard jo" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="100" src="images/product 42.jpg" width="100"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">MSI Pro Z790-A WiFi</h3>
+         <pre>
+
+• <small>Socket: LGA1700</small>
+• <small>WiFi 6E</small>
+• <small>DDR5 Support</small>
+
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP15,200</s> EGP14,200</span>
+            <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="MSI Pro Z790-A WiFi "
+  data-price="14200"
+  data-img="images/Product 42.jpg">
+    إضافة إلى السلة
+</button>
+          </div>
+        </div>
+      </div>
+      <!-- Product 43-->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="z-10" data-aos-delay="50" data-category="parts motherboard jo" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="100" src="images/product 43.jpg" width="100"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">Gigabyte B760 Gaming X</h3>
+          <pre>
+
+• <small>LGA1700</small>
+• <small>PCIe 4.0</small>
+• <small>DDR4</small>
+
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP9,750</s> EGP7,500</span>
+            <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="Gigabyte B760 Gaming X "
+  data-price="7500"
+  data-img="images/Product 43.jpg">
+    إضافة إلى السلة
+</button>
+          </div>
+        </div>
+      </div>
+      <!-- Product 44-->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="z-10" data-aos-delay="50" data-category="parts motherboard jo" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="100" src="images/product 44.jpg" width="100"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">ASUS Prime Z590-P</h3>
+          <pre>
+
+• <small>Socket: LGA1200</small>
+• <small>AI Cooling</small>
+• <small>DDR4</small>
+
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP17,500</s> EGP15,500</span>
+            <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="ASUS Prime Z590-P "
+  data-price="15500"
+  data-img="images/Product 44.jpg">
+    إضافة إلى السلة
+</button>
+          </div>
+        </div>
+      </div>
+      <!-- Product 45-->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="z-10" data-aos-delay="50" data-category="parts motherboard jo" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="100" src="images/product 45.jpg" width="100"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">MSI X570 Gaming Edge WiFi</h3>
+          <pre>
+
+• <small>Socket: AM4</small>
+• <small>Mystic Light RGB</small>
+• <small>WiFi 6</small>
+
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP17,500</s> EGP16,500</span>
+            <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="MSI X570 Gaming Edge WiFi "
+  data-price="16500"
+  data-img="images/Product 45.jpg">
+    إضافة إلى السلة
+</button>
+          </div>
+        </div>
+      </div>
+      <!-- Product 46 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="z-10" data-aos-delay="50" data-category="parts motherboard jo" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="100" src="images/product 46.jpg" width="100"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">Gigabyte A520M S2H</h3>
+          <pre>
+
+• <small>AM4</small>
+• <small>DDR4</small>
+• <small>Affordable Gaming</small>
+
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP7,500</s> EGP6,700</span>
+            <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="Gigabyte A520M S2H "
+  data-price="6700"
+  data-img="images/Product 46.jpg">
+    إضافة إلى السلة
+</button>
+          </div>
+        </div>
+      </div>
+      <!-- Product 47 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="z-10" data-aos-delay="50" data-category="parts motherboard jo" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="100" src="images/product 47.jpg" width="100"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">ASUS ROG Maximus Z790 Hero </h3>
+          <pre>
+
+• <small>WiFi 6</small>
+• <small>DDR5</small>
+• <small>Premium Gaming</small>
+
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP11,500</s> EGP10,500</span>
+            <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="ASUS ROG Maximus Z790 Hero "
+  data-price="10500"
+  data-img="images/Product 47.jpg">
+    إضافة إلى السلة
+</button>
+          </div>
+        </div>
+      </div>
+      <!-- Product 48 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="z-10" data-aos-delay="50" data-category="parts motherboard jo" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="100" src="images/product 48.jpg" width="100"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">Asrock B550 Steel Legend</h3>
+          <pre>
+
+• <small>Socket: AM4</small>
+• <small>RGB LED</small>
+• <small>4x DDR4 Slots</small>
+
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP7,300</s> EGP5,300</span>
+            <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="Asrock B550 Steel Legend "
+  data-price="5300"
+  data-img="images/Product 48.jpg">
+    إضافة إلى السلة
+</button>
+          </div>
+        </div>
+      </div>
+      <!-- Product 49 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="z-10" data-aos-delay="50" data-category="parts monitor sn" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="100" src="images/product 49.jpg" width="100"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">Samsung Odyssey G7 27"</h3>
+          <pre>
+
+• <small>Curve 1000R </small>
+• <small>QHD 2560×1440  </small>
+• <small>240Hz </small>
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP15,200</s> EGP13,500</span>
+             <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="Samsung Odyssey G7 27 "
+  data-price="13500"
+  data-img="images/Product 49.jpg">
+    إضافة إلى السلة
+</button>
+
+          </div>
+        </div>
+      </div>
+      <!-- Product 50 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="z-10" data-aos-delay="50" data-category="parts monitor sn" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="100" src="images/product 50.jpg" width="100"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">ASUS ROG Swift PG279QM 27"</h3>
+          <pre>
+
+• <small>IPS  </small>
+• <small>QHD2 560×1440 </small>
+• <small>240Hz </small>
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP10,500</s> EGP9,600</span>
+             <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="ASUS ROG Swift PG279QM 27 "
+  data-price="9600"
+  data-img="images/Product 50.jpg">
+    إضافة إلى السلة
+</button>
+
+          </div>
+        </div>
+      </div>
+      <!-- Product 51 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="z-10" data-aos-delay="50" data-category="parts monitor sn" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="100" src="images/product 51.jpg" width="100"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">Alienware AW3423DW 34"</h3>
+          <pre>
+
+• <small>Ultrawide </small>
+• <small>QHD 3440×1440 </small>
+• <small>175Hz </small>
+      </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP69,900 </s> EGP68,900</span>
+            <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="Alienware AW3423DW 34 "
+  data-price="68900"
+  data-img="images/Product 51.jpg">
+    إضافة إلى السلة
+</button>
+          </div>
+        </div>
+      </div>
+      <!-- Product 52-->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="z-10" data-aos-delay="50" data-category="parts monitor sn" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="100" src="images/product 52.jpg" width="100"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">LG UltraGear 27GN950 27"</h3>
+           <pre>
+
+• <small>IPS </small>
+• <small>4K UHD </small>
+• <small>144Hz </small>
+      </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP8,900</s> EGP7,900</span>
+            <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="LG UltraGear 27GN950 27 "
+  data-price="7900"
+  data-img="images/Product 52.jpg">
+    إضافة إلى السلة
+</button>
+          </div>
+        </div>
+      </div>
+      <!-- Product 53 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="z-10" data-aos-delay="50" data-category="parts monitor sn" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="100" src="images/product 53.jpg" width="100"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">Acer Predator X27 27"</h3>
+          <pre>
+
+• <small>HDR600 </small>
+• <small>Curve 1000R </small>
+• <small>Massive Curve </small>
+      </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP 8,700</s> EGP 6,700</span>
+            <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="Acer Predator X27 27 "
+  data-price="6700"
+  data-img="images/Product 53.jpg">
+    إضافة إلى السلة
+</button>
+          </div>
+        </div>
+      </div>
+      <!-- Product 54 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="z-10" data-aos-delay="50" data-category="parts monitor sn" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="100" src="images/product 54.jpg" width="100"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">ASUS TUF VG27AQ1A 27"</h3>
+        <pre>
+
+• <small>IPS </small>
+• <small>HDR10 </small>
+• <small>FreeSync Premium </small>
+      </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP14,500</s> EGP13,500</span>
+            <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="ASUS TUF VG27AQ1A 27 "
+  data-price="13500"
+  data-img="images/Product 54.jpg">
+    إضافة إلى السلة
+</button>
+          </div>
+        </div>
+      </div>
+      <!-- Product 55 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="z-10" data-aos-delay="50" data-category="parts monitor sn" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="100" src="images/product 55.jpg" width="100"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">Philips 278M1R 27"</h3>
+         <pre>
+
+• <small>IPS  </small>
+• <small>4K </small>
+• <small>144Hz</small>
+      </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP8,314</s>EGP7,400</span>
+            <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="Philips 278M1R 27 "
+  data-price="7400"
+  data-img="images/Product 55.jpg">
+    إضافة إلى السلة
+</button>
+          </div>
+        </div>
+      </div>
+      <!-- Product 56 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="z-10" data-aos-delay="50" data-category="parts monitor sn" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="100" src="images/product 56.jpg" width="100"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">Samsung Odyssey G9 49"</h3>
+            <pre>
+
+• <small>Dual QHD </small>
+• <small>5120×1440 </small>
+• <small>240Hz </small>
+      </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP53,000</s> EGP52,500</span>
+            <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="Samsung Odyssey G9 49 "
+  data-price="52500"
+  data-img="images/Product 56.jpg">
+    إضافة إلى السلة
+</button>
+          </div>
+        </div>
+      </div>
+      <!-- Product 57 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="z-10" data-aos-delay="50" data-category="parts monitor sn" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="100" src="images/product 57.jpg" width="100"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">Gigabyte M28U 28"</h3>
+           <pre>
+
+• <small>IPS  </small>
+• <small>4K </small>
+• <small>144Hz </small>
+      </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP 15,400</s> EGP 14,400</span>
+            <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="Gigabyte M28U 28"
+  data-price="14400"
+  data-img="images/Product 57.jpg">
+    إضافة إلى السلة
+</button>
+          </div>
+        </div>
+      </div>
+      <!-- Product 58-->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="z-10" data-aos-delay="50" data-category="parts monitor sn" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="100" src="images/product 58.jpg" width="100"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">LG 34GN850-B 34"</h3>
+         <pre>
+
+• <small>3440×1440  </small>
+• <small>4K </small>
+• <small>144Hz </small>
+      </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP 18,500</s> EGP 16,500</span>
+            <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="LG 34GN850-B 34 "
+  data-price="16500"
+  data-img="images/Product 58.jpg">
+    إضافة إلى السلة
+</button>
+          </div>
+        </div>
+      </div>
+      <!-- Product 59-->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="z-10" data-aos-delay="50" data-category="parts monitor sn" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="100" src="images/product 59.jpg" width="100"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">ASUS TUF VG27AQ1A 27"</h3>
+          <pre>
+
+• <small>IPS </small>
+• <small>2560×1440 </small>
+• <small>170Hz </small>
+      </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP10,600</s> EGP9,600</span>
+            <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="ASUS TUF VG27AQ1A 27 "
+  data-price="9600"
+  data-img="images/Product 59.jpg">
+    إضافة إلى السلة
+</button>
+          </div>
+        </div>
+      </div>
+      <!-- Product 60 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="z-10" data-aos-delay="50" data-category="parts monitor sn" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="100" src="images/product 60.jpg" width="100"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">AOC Agon AG352UCG6 35"</h3>
+           <pre>
+
+• <small>UWQHD  </small>
+• <small>3440×1440 </small>
+• <small>200Hz </small>
+      </pre>
+          
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP32,900</s> EGP30,500</span>
+            <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="AOC Agon AG352UCG6 35 "
+  data-price="30500"
+  data-img="images/Product 60.jpg">
+    إضافة إلى السلة
+</button>
+          </div>
+        </div>
+      </div>
+      <!-- Product 61 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="z-10" data-aos-delay="50" data-category="parts monitor sn" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="100" src="images/product 61.jpg" width="100"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">LG UltraGear OLED Curvo – Tela OLED 45</h3>
+          <pre>
+
+• <small>(3440 x 1440)  </small>
+• <small>4K </small>
+• <small>OLED with 240Hz refresh rate </small>
+      </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP17,500</s> EGP 15,500</span>
+            <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="LG UltraGear OLED Curvo – Tela OLED 45 "
+  data-price="15500"
+  data-img="images/Product 61.jpg">
+    إضافة إلى السلة
+</button>
+          </div>
+        </div>
+      </div>
+      <!-- Product 62 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="z-10" data-aos-delay="50" data-category="parts monitor sn" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="100" src="images/product 62.jpg" width="100"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">SAMSUNG 32" Odyssey G3 </h3>
+          <pre>
+
+• <small>IPS </small>
+• <small>4K UHD </small>
+• <small>144Hz </small>
+
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP13,500</s> EGP12,500</span>
+            <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="SAMSUNG 32 Odyssey G3  "
+  data-price="12500"
+  data-img="images/Product 62.jpg">
+    إضافة إلى السلة
+</button>
+          </div>
+        </div>
+      </div>
+      <!-- Product 63 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="z-10" data-aos-delay="50" data-category="parts monitor sn" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="100" src="images/product 63.jpg" width="100"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">ASUS PG32UCDM 32</h3>
+          <pre>
+
+• <small>OLED </small>
+• <small>3840 x 2160 </small>
+• <small>240 Hz</small>
+
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP23,500</s> EGP21,500</span>
+            <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="ASUS PG32UCDM 32 "
+  data-price="21500"
+  data-img="images/Product 63.jpg">
+    إضافة إلى السلة
+</button>
+          </div>
+        </div>
+      </div>
+       <!-- Product 64 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="zoom-in" data-aos-delay="100" data-category="parts pc ho" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="400" src="images/product 64.jpg" width="600"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800"> Kediers c650 mech pc case for gamers – Artofit  </h3>
+         <pre>
+
+• <small>Ryzen 9 9950X3D</small> 
+• <small>NVIDIA RTX 5090</small> 
+• <small>RAM: 64 GB DDR5</small> 
+• <small>Motherboard: High-end X890/X870.</small> 
+• <small>Cooling: High-performance liquid cooler</small> 
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP130,500</s> EGP120,500</span>
+            <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="Kediers c650 mech pc case for gamers – Artofit "
+  data-price="120500"
+  data-img="images/Product 64.jpg">
+    إضافة إلى السلة
+</button>
+          </div>
+        </div>
+      </div>
+       <!-- Product 65 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="zoom-in" data-aos-delay="100" data-category="parts pc ho" data-price="1499.99">
+        <img alt="High-end gaming laptop with RGB lighting" class="w-full h-64 object-cover" height="400" src="images/product 65.jpg" width="600"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">Corsair Releases 3500X Series Mid-Tower PC Cases</h3>
+          <pre>
+
+• <small>Ryzen 7 7800X3D</small> 
+• <small>NVIDIA RTX 5070</small> 
+• <small>RAM: 32 GB DDR5</small> 
+• <small>Motherboard: Reliable B850 </small> 
+• <small>Cooling: High-performance liquid cooler</small> 
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP120,500</s> EGP110,500</span>
+            <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="Corsair Releases 3500X Series Mid-Tower PC Cases "
+  data-price="110500"
+  data-img="images/Product 65.jpg">
+    إضافة إلى السلة
+</button>
+          </div>
+        </div>
+      </div>
+      <!-- Product 66 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="zoom-in" data-aos-delay="300" data-category="parts pc ho" data-price="1299.99">
+        <img alt="Desktop PC with a transparent side panel showing internal components" class="w-full h-64 object-cover" height="400" src="images/product 66.jpg" width="600"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">The Cooler Master HAF 700 Revisits HAF Roots With Performance </h3>
+          <pre>
+
+• <small>Ryzen 5 7500X3D</small> 
+• <small>NVIDIA RTX 4090</small> 
+• <small>RAM 16GB DDR5</small> 
+• <small>Motherboard: B650 / B760 board</small> 
+• <small>Cooling: High-performance liquid cooler</small> 
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP90,500</s> EGP85,500</span>
+            <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="The Cooler Master HAF 700 Revisits HAF Roots With Performance  "
+  data-price="85500"
+  data-img="images/Product 66.jpg">
+    إضافة إلى السلة
+</button>
+          </div>
+        </div>
+      </div>
+      <!-- Product 67 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="zoom-in" data-aos-delay="400" data-category="parts pc ho" data-price="999.99">
+        <img alt="All-in-one PC with sleek design" class="w-full h-64 object-cover" height="400" src="images/product 67.jpg" width="600"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">DarkFlash Redefines PC Case Design with Enhanced </h3>
+          <pre>
+
+• <small>Ryzen 5 7500X3D</small> 
+• <small>NVIDIA RTX 4060</small> 
+• <small>RAM: 64 GB</small> 
+• <small>Motherboard: X770E / Z890 high-end board</small> 
+• <small>Cooling: High-performance liquid cooler </small> 
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP60,500</s> EGP50,500</span>
+            <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="DarkFlash Redefines PC Case Design with Enhanced "
+  data-price="50500"
+  data-img="images/Product 67.jpg">
+    إضافة إلى السلة
+</button>
+          </div>
+        </div>
+      </div>
+      <!-- Product 68-->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="zoom-in" data-aos-delay="400" data-category="parts pc ho" data-price="999.99">
+        <img alt="High-end gaming desktop PC" class="w-full h-64 object-cover" height="400" src="images/product 68.jpg" width="600"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">ASUS ROG Hyperion GR701 E-ATX computer case</h3>
+          <pre>
+
+• <small>Intel Core i7</small> 
+• <small>RAM: 64 GB</small> 
+• <small>1 TB</small> 
+• <small>Motherboard: X770E / Z890 high-end board</small> 
+• <small>Cooling: High-performance liquid cooler</small> 
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP30,700</s> EGP25,700</span>
+            <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="ASUS ROG Hyperion GR701 E-ATX computer case "
+  data-price="25700"
+  data-img="images/Product 68.jpg">
+    إضافة إلى السلة
+</button>
+          </div>
+        </div>
+      </div>
+      <!-- Product 69 -->
+      <div class="bg-white shadow-md rounded-lg overflow-hidden product-card" data-aos="zoom-in" data-aos-delay="400" data-category="parts pc ho" data-price="999.99">
+        <img alt="Budget laptop for everyday use" class="w-full h-64 object-cover" height="400" src="images/product 69.jpg" width="600"/>
+        <div class="p-4">
+          <h3 class="text-xl font-bold text-gray-800">Desktop Computer Case ATX/ITX/M-ATX Vertical Wind</h3>
+          <pre>
+
+• <small>Intel Core i6</small> 
+• <small>RAM: 32 GB</small> 
+• <small>256 GB</small> 
+• <small>Motherboard: X770E / Z890 high-end board</small> 
+• <small>Cooling: High-performance liquid cooler</small> 
+          </pre>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="text-gray-800 font-bold"><s>EGP20,500</s> EGP19,500</span>
+            <button class="add-to-cart bg-blue-600 text-black px-4 py-2 rounded-full hover:bg-blue-700 btn-hover"
+  data-name="Desktop Computer Case ATX/ITX/M-ATX Vertical Wind "
+  data-price="19500"
+  data-img="images/Product 69.jpg">
+    إضافة إلى السلة
+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  </div>
+</section>
+<!-- Modal -->
+<div id="productModal">
+  <div class="bg-white rounded-lg p-6 w-11/12 md:w-2/3 lg:w-1/2 relative">
+  <button id="modalClose"
+  class="absolute top-3 right-3 bg-red-600 text-black px-1 py-1 rounded-full
+  hover:bg-blue-700 btn-hover transition shadow-md">
+ ×
+</button>
+  <img id="modalImg" class="w-full h-96 object-cover mb-4"/>
+    <h3 id="modalTitle" class="text-2xl font-bold mb-2"></h3>
+    <p id="modalDesc" class="mb-2"></p>
+<span id="modalPrice" class="font-bold"></span>
+  </div>
+</div>
+<script>
+let currentLang = "en";
+
+function toggleLanguage() {
+  if (currentLang === "en") {
+    currentLang = "ar";
+
+    document.documentElement.lang = "ar";
+
+    document.getElementById("langText").innerText = "EN";
+
+    document.getElementById("homeLink").innerText = "الرئيسية";
+    document.getElementById("contactLink").innerText = "اتصل بنا";
+    document.getElementById("aboutLink").innerText = "من نحن";
+    document.getElementById("zonbotLink").innerText = "زون بوت";
+
+    document.querySelector('a[href="shopping.html"] span').innerText = "التسوق";
+
+    document.querySelector("h1").innerText =
+      "مرحبًا بك في أفضل متجر للكمبيوتر واللاب توب";
+
+    document.querySelector("p").innerText =
+      "اكتشف أفضل العروض على أحدث أجهزة الكمبيوتر واللاب توب";
+
+    document.querySelector(".bounce-in").innerText = "تسوق الآن";
+
+    document.querySelector("h2").innerText = "المنتجات المميزة";
+
+    document.getElementById("categoryFilter").options[0].text = "كل الأقسام";
+    document.getElementById("categoryFilter").options[1].text = "لوحات أم";
+    document.getElementById("categoryFilter").options[2].text = "شاشات";
+    document.getElementById("categoryFilter").options[3].text = "ماك بوك";
+    document.getElementById("categoryFilter").options[4].text = "ليجن";
+    document.getElementById("categoryFilter").options[5].text = "ديل";
+    document.getElementById("categoryFilter").options[6].text = "تاف";
+    document.getElementById("categoryFilter").options[7].text = "رامات";
+    document.getElementById("categoryFilter").options[8].text = "إتش بي";
+    document.getElementById("categoryFilter").options[9].text = "كمبيوتر";
+
+    document.getElementById("minPriceFilter").placeholder = "أقل سعر ($)";
+    document.getElementById("maxPriceFilter").placeholder = "أعلى سعر ($)";
+    document.getElementById("applyFilters").innerText = "تطبيق";
+    document.getElementById("clearFilters").innerText = "مسح";
+
+    document.getElementById("noProducts").innerText =
+      "لا توجد منتجات مطابقة للفلاتر";
+
+  } else {
+    currentLang = "en";
+
+    document.documentElement.lang = "en";
+
+    document.getElementById("langText").innerText = "AR";
+
+    document.getElementById("homeLink").innerText = "HOME";
+    document.getElementById("contactLink").innerText = "CONTACT";
+    document.getElementById("aboutLink").innerText = "ABOUT";
+    document.getElementById("zonbotLink").innerText = "ZONBOT";
+
+    document.querySelector('a[href="shopping.html"] span').innerText = "SHOPPING";
+
+    document.querySelector("h1").innerText =
+      "Welcome to the Best PC & Laptop Shop";
+
+    document.querySelector("p").innerText =
+      "Find the best deals on the latest PCs and laptops.";
+
+    document.querySelector(".bounce-in").innerText = "Shop Now";
+
+    document.querySelector("h2").innerText = "Featured Products";
+
+    document.getElementById("categoryFilter").options[0].text = "ALL CATEGORIES";
+    document.getElementById("categoryFilter").options[1].text = "MOTHERBOARD";
+    document.getElementById("categoryFilter").options[2].text = "MONITOR";
+    document.getElementById("categoryFilter").options[3].text = "MACBOOK";
+    document.getElementById("categoryFilter").options[4].text = "LEGION";
+    document.getElementById("categoryFilter").options[5].text = "DELL";
+    document.getElementById("categoryFilter").options[6].text = "TUF";
+    document.getElementById("categoryFilter").options[7].text = "RAM";
+    document.getElementById("categoryFilter").options[8].text = "HP";
+    document.getElementById("categoryFilter").options[9].text = "PC";
+
+    document.getElementById("minPriceFilter").placeholder = "Min Price ($)";
+    document.getElementById("maxPriceFilter").placeholder = "Max Price ($)";
+    document.getElementById("applyFilters").innerText = "Apply Filters";
+    document.getElementById("clearFilters").innerText = "Clear Filters";
+
+    document.getElementById("noProducts").innerText =
+      "No products match your filters. Try adjusting them!";
+  }
+}
+</script>
+<script>
+  // 1. تعريف العناصر الأساسية
+  const categoryFilter = document.getElementById('categoryFilter');
+  const minPriceInput = document.getElementById('minPriceFilter');
+  const maxPriceInput = document.getElementById('maxPriceFilter');
+  const applyBtn = document.getElementById('applyFilters');
+  const clearBtn = document.getElementById('clearFilters');
+  const products = document.querySelectorAll('.product-card');
+  const noProductsMsg = document.getElementById('noProducts');
+
+  // 2. دالة الفلترة الأساسية
+  function filterProducts() {
+    const selectedCategory = categoryFilter.value.toLowerCase();
+    const minPrice = parseFloat(minPriceInput.value) || 0;
+    const maxPrice = parseFloat(maxPriceInput.value) || Infinity;
+    
+    let visibleCount = 0;
+
+    products.forEach(product => {
+      const productCategory = product.getAttribute('data-category').toLowerCase();
+      const productPrice = parseFloat(product.getAttribute('data-price'));
+
+      // التحقق من الفئة (Category)
+      const matchesCategory = selectedCategory === "" || productCategory.includes(selectedCategory) || product.innerText.toLowerCase().includes(selectedCategory);
+      
+      // التحقق من السعر
+      const matchesPrice = productPrice >= minPrice && productPrice <= maxPrice;
+
+      if (matchesCategory && matchesPrice) {
+        product.style.display = 'block';
+        visibleCount++;
+      } else {
+        product.style.display = 'none';
+      }
+    });
+
+    // إظهار رسالة "لا توجد نتائج" إذا لم يطابق أي منتج الفلتر
+    noProductsMsg.style.display = visibleCount === 0 ? 'block' : 'none';
+  }
+
+  // 3. تنظيف الفلاتر
+  function resetFilters() {
+    categoryFilter.value = "";
+    minPriceInput.value = "";
+    maxPriceInput.value = "";
+    products.forEach(product => product.style.display = 'block');
+    noProductsMsg.style.display = 'none';
+  }
+
+  // 4. ربط الأزرار بالأحداث
+  applyBtn.addEventListener('click', filterProducts);
+  clearBtn.addEventListener('click', resetFilters);
+
+  // تحديث تلقائي عند تغيير التصنيف لسهولة الاستخدام
+  categoryFilter.addEventListener('change', filterProducts);
+</script>
+<script>
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function init() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      particles = [];
+      for (let i = 0; i < 120; i++) { // عدد الجسيمات
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          vx: (Math.random() - 0.5) * 0.5,
+          vy: (Math.random() - 0.5) * 0.5
+        });
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = 'rgba(59, 130, 246, 0.1)'; // لون أزرق خفيف للجسيمات
+      ctx.strokeStyle = 'rgba(59, 130, 246, 0.1)'; // لون الخطوط
+
+
+      particles.forEach((p, i) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+        if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2, 0, Math.PI * 5);
+        ctx.fill();
+
+        for (let j = i + 1; j < particles.length; j++) {
+          let p2 = particles[j];
+          let dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+          if (dist < 150) {
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.stroke();
+          }
+        }
+      });
+      requestAnimationFrame(draw);
+    }
+
+    window.addEventListener('resize', init);
+    init();
+    draw();
+  </script>
+  
+<script>
+  // اختيار كل الأزرار اللي فيها كلاس add-to-cart
+  document.querySelectorAll('.add-to-cart').forEach(button => {
+    button.addEventListener('click', function() {
+      // قراءة بيانات المنتج من data-attributes
+      const name = this.dataset.name;
+      const price = this.dataset.price;
+      const img = this.dataset.img;
+
+      // استدعاء السلة من LocalStorage أو إنشاء جديدة
+      let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+      // إضافة المنتج للسلة
+      cart.push({ name, price, img });
+
+      // حفظ السلة مرة أخرى
+      localStorage.setItem('cart', JSON.stringify(cart));
+
+      // تحديث عداد السلة إذا موجود
+      const cartCount = document.getElementById('cartCount');
+      if(cartCount){
+        cartCount.innerText = cart.length;
+      }
+
+      alert(`تم إضافة ${name} إلى السلة`);
+    });
+  });
+</script>
+<script>
+// Modal logic
+const modal = document.getElementById('productModal');
+const modalImg = document.getElementById('modalImg');
+const modalTitle = document.getElementById('modalTitle');
+const modalDesc = document.getElementById('modalDesc');
+const modalPrice = document.getElementById('modalPrice');
+const modalClose = document.getElementById('modalClose');
+const productGrid = document.getElementById('productGrid');
+
+productGrid.addEventListener('click', e=>{
+  //  لو ضغط على زرار الكارت، مايفتحش المودال
+  if(e.target.classList.contains('add-to-cart')) return;
+
+  const card = e.target.closest('.product-card');
+  if(!card) return;
+
+  modalImg.src = card.querySelector('img').src;
+  modalTitle.innerText = card.querySelector('h3').innerText;
+  modalDesc.innerText = card.querySelector('p, pre')?.innerText || '';
+  modalPrice.innerText = card.querySelector('.font-bold').innerText;
+
+  modal.classList.add('active');
+});
+
+modalClose.addEventListener('click', ()=>{
+  modal.classList.remove('active');
+});
+
+
+// Cart logic
+let cart = [];
+
+productGrid.addEventListener('click', e=>{
+  if(e.target.classList.contains('add-to-cart')){
+    const name = e.target.dataset.name;
+    const price = parseFloat(e.target.dataset.price);
+    const img = e.target.dataset.img; 
+
+    cart.push({name, price, img});
+    renderCart();
+  }
+});
+
+function renderCart(){
+  const cartItems = document.getElementById('cartItems');
+  const cartTotal = document.getElementById('cartTotal');
+
+  cartItems.innerHTML = '';
+  let total = 0;
+
+  cart.forEach(item=>{
+    total += item.price;
+
+    const li = document.createElement('li');
+    li.className = 'flex justify-between items-center mb-2';
+
+    li.innerHTML = `
+      <div class="flex items-center gap-2">
+        <img src="${item.img}" width="40" height="40" class="rounded">
+        <span>${item.name}</span>
+      </div>
+      <span>$${item.price.toFixed(2)}</span>
+    `;
+
+    cartItems.appendChild(li);
+  });
+
+  cartTotal.innerText = total.toFixed(2);
+}
+</script>
+<!-- About Section -->
+  <section class="bg-gray-200 py-16">
+   <div class="container mx-auto px-4 text-center">
+    <h2 class="text-3xl font-bold text-gray-800 mb-4">
+     About Us
+    </h2>
+    <p class="text-gray-600 mb-8">
+     We are dedicated to providing the best PCs and laptops at unbeatable prices. Our team of experts is here to help you find the perfect device for your needs.
+    </p>
+    <a class="bg-blue-600 text-black-700 px-6 py-3 rounded-full hover:bg-blue-700" href="about us.html">
+     Learn More
+    </a> 
+   </div>
+  </section>
+  <!-- Contact Section -->
+  <section class="container mx-auto px-4 py-16" data-aos="fade-right">
+   <h2 class="text-3xl font-bold text-gray-800 mb-8 text-center">
+    Contact Us
+   </h2>
+   <div class="max-w-lg mx-auto bg-white shadow-md rounded-lg p-8" data-aos="flip-up">
+    <form action="#" id="contactForm">
+     <div class="mb-4">
+      <label class="block text-gray-700"font-bold  for="name">
+       Name
+      </label>
+      <input class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600" id="name" type="text" required/>
+     </div>
+     <div class="mb-4">
+      <label class="block text-gray-700" for="email">
+       Email
+      </label>
+      <input class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600" id="email" type="email"  required/>
+     </div>
+     <div class="mb-4">
+      <label class="block text-gray-700" for="message">
+       Message
+      </label>
+      <textarea class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600" id="message" rows="1" required></textarea>
+     </div>
+     <button type="submit" class="w-full bg-blue-800 text-black px-4 py-2 rounded-lg hover:bg-gray-900 btn-hover">
+      submit
+     </button>
+    </form>
+   </div>
+  </section>
+  <footer class="bg-gray-200 text-center p-6 mt-16 shadow-inner">
+    <p class="font-bold text-gray-800">PC & Laptop Shop</p>
+    <p class="text-sm text-gray-600">Best laptop store — great prices and quality</p>
+    <p class="text-xs text-gray-600">© 2026 All rights reserved</p>
+  </footer>
+</body>
+</html>  

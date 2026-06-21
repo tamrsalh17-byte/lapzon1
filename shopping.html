@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="icon" type="image/png" href="images/logo5.png.png">
+  <button onclick="toggleLanguage()"
+class="bg-blue-600 text-white px-3 py-1 rounded-full hover:bg-blue-700 transition text-sm">
+🌐 <span id="langText">AR</span>
+</button>
+  <title>shopping</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet"/>
+  <style>
+     /* خلفية ثابتة كأساس */
+    body {
+      margin: 0;
+      background-color: #ffffff; 
+      color: rgb(0, 0, 0);
+      overflow-x: hidden;
+    }
+
+    /* الـ Canvas اللي هيترسم عليه الحركة */
+    #bg-canvas {
+      position: fixed;
+      top: 1000;
+      left: 1000;
+      width: 100%;
+      height: 100%;
+      z-index: -4; /* يخليها ورا كل حاجة */
+    }
+
+    
+    /* ستايلاتك الأصلية */
+    .product-card { 
+      background: rgba(255, 255, 255, 0.9);
+      transition: all 0.3s ease; 
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .product-card:hover { transform: translateY(-10px); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5); }
+    .btn-hover:hover { transform: scale(1.05); transition: transform 0.2s ease; }
+    
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(100%); } to { opacity: 1; transform: translateY(0); } }
+    .fade-in { animation: fadeIn 1s ease-out; }
+    /* ✨ Hover للروابط اللي في الـ Navbar فقط */
+nav {
+    display: flex;
+    gap: 1px;
+}
+
+nav a {
+    text-decoration: none;
+    color: #111827;
+    padding: 3px 3px;
+    font-weight: 600;
+    border-radius: 99px;
+    transition: all 0.35s ease;
+    position: relative;
+}
+
+nav a:hover {
+    color: white;
+    background: linear-gradient(
+        135deg,
+        rgba(59, 130, 246, 0.95),
+        rgba(99, 102, 241, 0.95)
+    );
+    transform: translateY(-4px) scale(1.05);
+    box-shadow:
+        0 10px px rgba(59, 130, 246, 0.4),
+        0 0 20px rgba(99, 102, 241, 0.3);
+}
+
+nav a::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -4px;
+    width: 0;
+    height: 3px;
+    background: #3b82f6;
+    border-radius: 999px;
+    transition: all 0.3s ease;
+    transform: translateX(-50%);
+}
+
+nav a:hover::after {
+    width: 30%;
+}
+
+  </style>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shopping Cart</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 text-gray-800">
+  <canvas id="bg-canvas"></canvas>
+<body class="bg-gray-100">
+<!-- Navbar -->
+<nav class="bg-white shadow-md sticky top-0 z-50">
+<div class="container mx-auto px-6 py-4 flex items-center justify-between">
+<!-- Logo -->
+<div class="flex items-center w-1/3">
+  <img src="images/logo lapzon.png"alt="Logo"width="150"height="400" /> 
+</div>
+<!-- Title -->
+<div class="w-1/3 flex justify-center">
+<a href="index.html" class="text-3xl font-extrabold text-gray-800"> PC & Laptop Shop</a>
+</div>
+<div class="w-1/3 flex justify-end items-center space-x-6">
+ <div class="hidden md:flex items-center space-x-3 text-lg font-medium text-gray-700">
+<a href="index.html" class="hover:text-blue-600">HOME</a>
+<a href="Contact.html" target="_blank" class="hover:text-blue-600">CONTACT </a>
+<a href="about us.html" target="_blank" class="hover:text-blue-600">ABOUT</a>
+<a href="ZonBot.html" target="_blank" class="hover:text-blue-600">ZONBOT</a>
+          <!-- Cart -->
+          <div class="relative">
+            <a 
+              href="shopping.html" 
+              target="_blank" 
+              class="flex items-center space-x-2 hover:text-blue-600"
+            >
+              <span>SHOPPING</span>
+              <i class="fas fa-shopping-cart text-2xl"></i>
+
+              <span 
+                id="cartCount"
+                class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full px-2 py-0.5 shadow"
+              >
+                0
+              </span>
+            </a>
+
+            <!-- Cart Dropdown -->
+            <div 
+              id="cartDropdown"
+              class="absolute right-0 mt-4 w-64 bg-white shadow-xl rounded-xl p-4 hidden border border-gray-100"></div>
+ <div class="space-y-2 max-h-52 overflow-y-auto">
+ <!-- Cart items here -->
+</div>
+ </div>
+</div>
+</div>
+</div>
+</div>
+</nav>
+</body>
+
+<!-- Cart Content -->
+<main class="container mx-auto py-10 px-4">
+
+  <h2 class="text-3xl font-bold mb-6 text-center"> shopping cart </h2>
+
+  <div id="cart-items" class="space-y-4"></div>
+
+  <div class="mt-6 flex justify-between items-center bg-white p-4 rounded shadow">
+<span class=" text-black font-bold"> total </span>
+    <span id="cart-total" class="text-xl font-bold">0 EGP </span>
+  </div>
+
+  <button id="reset-cart"
+    class="mt-6 w-full bg-red-600 text-w py-3 rounded-lg hover:bg-red-700">
+    remove Items
+  </button>
+
+   <button
+   
+    class="mt-6 w-full bg-gray-200 text-black py-3 rounded-lg hover:bg-white ">
+    <a href="continue to complete your purchase.HTML" target="_blank" class="hover:text-blue-600">continue to complete your purchase</a>
+     
+  </button>
+
+</main>
+<script>
+let currentLang = "en";
+
+function toggleLanguage(){
+
+if(currentLang === "en"){
+currentLang = "ar";
+
+document.getElementById("langText").innerText = "EN";
+
+/* Navbar */
+document.querySelectorAll("nav a")[1].innerText = "الرئيسية";
+document.querySelectorAll("nav a")[2].innerText = "اتصل بنا";
+document.querySelectorAll("nav a")[3].innerText = "من نحن";
+document.querySelectorAll("nav a")[4].innerText = "زون بوت";
+document.querySelectorAll("nav a span")[0].innerText = "التسوق";
+
+/* Main */
+document.querySelector("h2").innerText = "سلة التسوق";
+
+document.querySelector(".text-black.font-bold").innerText = "الإجمالي";
+
+document.getElementById("reset-cart").innerText = "حذف المنتجات";
+
+document.querySelector('a[href="continue to complete your purchase.HTML"]').innerText =
+"استكمال عملية الشراء";
+
+/* Footer */
+document.querySelector("footer p:nth-child(2)").innerText =
+"أفضل متجر لابتوب — أفضل سعر وجودة";
+
+document.querySelector("footer p:nth-child(3)").innerText =
+"© 2026 جميع الحقوق محفوظة";
+
+}
+else{
+
+currentLang = "en";
+
+document.getElementById("langText").innerText = "AR";
+
+/* Navbar */
+document.querySelectorAll("nav a")[1].innerText = "HOME";
+document.querySelectorAll("nav a")[2].innerText = "CONTACT";
+document.querySelectorAll("nav a")[3].innerText = "ABOUT";
+document.querySelectorAll("nav a")[4].innerText = "ZONBOT";
+document.querySelectorAll("nav a span")[0].innerText = "SHOPPING";
+
+/* Main */
+document.querySelector("h2").innerText = "shopping cart";
+
+document.querySelector(".text-black.font-bold").innerText = "total";
+
+document.getElementById("reset-cart").innerText = "remove Items";
+
+document.querySelector('a[href="continue to complete your purchase.HTML"]').innerText =
+"continue to complete your purchase";
+
+/* Footer */
+document.querySelector("footer p:nth-child(2)").innerText =
+"Best laptop store — great prices and quality";
+
+document.querySelector("footer p:nth-child(3)").innerText =
+"© 2026 All rights reserved";
+
+}
+}
+</script>
+<script>
+  const cartItemsContainer = document.getElementById("cart-items");
+  const cartTotal = document.getElementById("cart-total");
+  const cartCount = document.getElementById("cartCount");
+  const resetBtn = document.getElementById("reset-cart");
+
+  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+  function renderCart() {
+    cartItemsContainer.innerHTML = "";
+    let total = 0;
+
+    cart.forEach((item, index) => {
+      total += parseFloat(item.price);
+
+      const div = document.createElement("div");
+      div.className = "bg-white p-4 rounded shadow flex items-center gap-4";
+
+      div.innerHTML = `
+        <img src="${item.img}" class="w-24 h-24 object-cover rounded">
+        <div class="flex-1">
+          <h3 class="font-bold text-lg">${item.name}</h3>
+          <p class="text-gray-600">${Number(item.price).toLocaleString()} EGP</p>
+        </div>
+        <button onclick="removeItem(${index})"
+          class="text-red-600 font-bold hover:underline">
+          حذف
+        </button>
+      `;
+
+      cartItemsContainer.appendChild(div);
+    });
+
+  
+    cartTotal.innerText = Number(total).toLocaleString() + " EGP";
+    cartCount.innerText = cart.length;
+  }
+
+  function removeItem(index) {
+    cart.splice(index, 1);
+    localStorage.setItem("cart", JSON.stringify(cart));
+    renderCart();
+  }
+
+  resetBtn.onclick = () => {
+    localStorage.removeItem("cart");
+    cart = [];
+    renderCart();
+  };
+
+  renderCart();
+</script>
+<footer class="bg-gray-200 text-center p-6 mt-16 shadow-inner">
+    <p class="font-bold text-gray-800">PC & Laptop Shop</p>
+    <p class="text-sm text-gray-600">Best laptop store — great prices and quality</p>
+    <p class="text-xs text-gray-500">© 2026 All rights reserved</p>
+  </footer>
+</body>
+</html>
